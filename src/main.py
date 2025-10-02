@@ -1,0 +1,31 @@
+from configuration.app import App
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+import secrets
+from fastapi.responses import HTMLResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.openapi.utils import api_responses
+
+
+app = App().app
+
+
+
+def get_current_username(
+    credentials: HTTPBasicCredentials = Depends(HTTPBasic()),
+) -> str:
+    correct_username = secrets.compare_digest(credentials.username, "123")
+    correct_password = secrets.compare_digest(credentials.password, "123")
+    if not (correct_username and correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+
+
+@app.get(path="/api/docs", response_class=HTMLResponse, responses=api_responses())
+async def get_docs(username: str = Depends(get_current_username)) -> HTMLResponse:
+    return get_swagger_ui_html(openapi_url="/api/openapi.json", title="docs")

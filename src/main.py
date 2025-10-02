@@ -29,3 +29,8 @@ def get_current_username(
 @app.get(path="/api/docs", response_class=HTMLResponse, responses=api_responses())
 async def get_docs(username: str = Depends(get_current_username)) -> HTMLResponse:
     return get_swagger_ui_html(openapi_url="/api/openapi.json", title="docs")
+
+
+@app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE"])
+async def catch_all(path: str):
+    raise HTTPException(status_code=404, detail="Not Found")

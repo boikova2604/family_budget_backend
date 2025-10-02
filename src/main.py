@@ -10,7 +10,6 @@ from fastapi.openapi.utils import api_responses
 app = App().app
 
 
-
 def get_current_username(
     credentials: HTTPBasicCredentials = Depends(HTTPBasic()),
 ) -> str:
@@ -23,7 +22,6 @@ def get_current_username(
             headers={"WWW-Authenticate": "Basic"},
         )
     return credentials.username
-
 
 
 @app.get(path="/api/docs", response_class=HTMLResponse, responses=api_responses())

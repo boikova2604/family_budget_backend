@@ -16,14 +16,11 @@ class App:
             default_response_class=ORJSONResponse,
         )
         self._register_routers()
-    
-    
+
     def _register_routers(self) -> None:
         for router, prefix, tags in Router.routers:
             self._app.include_router(router=router, prefix=prefix, tags=tags)
 
-
     @property
     def app(self) -> FastAPI:
         return self._app
-        

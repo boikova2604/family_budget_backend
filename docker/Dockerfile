@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7-labs
 
 # Builder stage: use official uv image bundled with Python 3.13
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS builder
+FROM astral/uv:python3.13-bookworm AS builder
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

@@ -7,3 +7,10 @@ class SingUp(BaseModel):
     password: str
     name: Optional[str] = None
     second_name: Optional[str] = None
+
+
+class SingUpResponse(BaseModel):
+    email: EmailStr
+    name: Optional[str] = None
+    second_name: Optional[str] = None
+    

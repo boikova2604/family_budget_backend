@@ -1,4 +1,4 @@
-from configuration.app import App
+from configuretion.app import App
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 import secrets

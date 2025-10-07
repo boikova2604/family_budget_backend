@@ -1,9 +1,9 @@
 from fastapi import APIRouter, status
 
-from src.database.dependencies import DbSession
-from src.routers.auth.actions import _sign_in, _sign_up, _verify_email
-from src.routers.auth.schemas import SingIn, SingUp, SingUpResponse, TokenResponse, VerifyEmail, MessageResponse
-from src.utils.responses import api_responses
+from ...database.dependencies import DbSession
+from .actions import _sign_in, _sign_up, _verify_email
+from .schemas import SingIn, SingUp, SingUpResponse, TokenResponse, VerifyEmail, MessageResponse
+from ...utils.responses import api_responses
 
 router = APIRouter()
 

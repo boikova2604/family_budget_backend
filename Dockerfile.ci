@@ -1,0 +1,61 @@
+# syntax=docker/dockerfile:1.7-labs
+
+# CI Dockerfile for GitHub Actions
+FROM astral/uv:python3.13-bookworm AS builder
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1
+
+WORKDIR /app
+
+# Install system dependencies
+RUN --mount=type=cache,target=/var/cache/apt \
+    --mount=type=cache,target=/var/lib/apt \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      gcc \
+      libffi-dev \
+      libssl-dev \
+      curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy dependency files
+COPY --link pyproject.toml ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --dev
+
+# Copy source code
+COPY --link src ./src
+COPY --link tests ./tests
+
+# Precompile bytecode
+RUN python -m compileall -q /app/src /app/tests
+
+# Runtime stage for testing
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/app/.venv/bin:$PATH"
+
+WORKDIR /app
+
+# Copy virtualenv and application code
+COPY --from=builder --link /app/.venv /app/.venv
+COPY --from=builder --link /app/src /app/src
+COPY --from=builder --link /app/tests /app/tests
+
+# Create non-root user
+RUN groupadd -g 10001 ci && \
+    useradd -u 10001 -g ci -m -s /usr/sbin/nologin ci
+
+# Change ownership
+RUN chown -R ci:ci /app
+
+USER ci:ci
+
+# Default command for testing
+CMD ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]

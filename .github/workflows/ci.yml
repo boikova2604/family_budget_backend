@@ -1,0 +1,153 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+env:
+  REGISTRY: ${{ secrets.Develop.registry.REGISTRY }}
+  IMAGE_NAME: family-budget-backend
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+      
+      redis:
+        image: redis:8-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+        env:
+          REDIS_PASSWORD: password
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+
+    - name: Install dependencies
+      run: |
+        uv sync --dev
+
+    - name: Run tests
+      env:
+        POSTGRES_HOST: localhost
+        POSTGRES_PORT: 5432
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_DB: postgres
+        REDIS_HOST: localhost
+        REDIS_PORT: 6379
+        REDIS_PASSWORD: password
+        JWT_SECRET: test-secret-key
+        JWT_ALG: HS256
+        ACCESS_TTL_SECONDS: 900
+        REFRESH_TTL_SECONDS: 604800
+      run: |
+        uv run pytest tests/ -v
+
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ secrets.Develop.registry.REGISTRY_USERNAME }}
+        password: ${{ secrets.Develop.registry.REGISTRY_PASSWORD }}
+
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: ./Dockerfile.ci
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        build-args: |
+          POSTGRES_HOST=${{ secrets.Develop.registry.POSTGRES_HOST }}
+          POSTGRES_PORT=${{ secrets.Develop.registry.POSTGRES_PORT }}
+          POSTGRES_USER=${{ secrets.Develop.registry.POSTGRES_USER }}
+          POSTGRES_PASSWORD=${{ secrets.Develop.registry.POSTGRES_PASSWORD }}
+          POSTGRES_DB=${{ secrets.Develop.registry.POSTGRES_DB }}
+          REDIS_HOST=${{ secrets.Develop.registry.REDIS_HOST }}
+          REDIS_PORT=${{ secrets.Develop.registry.REDIS_PORT }}
+          REDIS_PASSWORD=${{ secrets.Develop.registry.REDIS_PASSWORD }}
+          JWT_SECRET=${{ secrets.Develop.registry.JWT_SECRET }}
+          JWT_ALG=${{ secrets.Develop.registry.JWT_ALG }}
+          ACCESS_TTL_SECONDS=${{ secrets.Develop.registry.ACCESS_TTL_SECONDS }}
+          REFRESH_TTL_SECONDS=${{ secrets.Develop.registry.REFRESH_TTL_SECONDS }}
+
+  notify:
+    name: Notify on Success
+    runs-on: ubuntu-latest
+    needs: [test, build-and-push]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    
+    steps:
+    - name: Notify Success
+      if: needs.test.result == 'success' && needs.build-and-push.result == 'success'
+      run: |
+        echo "✅ All checks passed! Docker image built and pushed successfully."
+        echo "Image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}"
+
+    - name: Notify Failure
+      if: needs.test.result == 'failure' || needs.build-and-push.result == 'failure'
+      run: |
+        echo "❌ CI/CD pipeline failed!"
+        echo "Test result: ${{ needs.test.result }}"
+        echo "Build result: ${{ needs.build-and-push.result }}"
+        exit 1

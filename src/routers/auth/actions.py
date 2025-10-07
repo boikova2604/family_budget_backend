@@ -3,8 +3,8 @@ from datetime import timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.auth.dal import UserDAL
-from routers.auth.schemas import (
+from src.routers.auth.dal import UserDAL
+from src.routers.auth.schemas import (
     ChangePassword,
     MessageResponse,
     ResetPasswordForm,
@@ -15,16 +15,16 @@ from routers.auth.schemas import (
     TokenResponse,
     VerifyEmail,
 )
-from security.hashing import Hasher
-from security.security import (
+from src.security.hashing import Hasher
+from src.security.security import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     REFRESH_TOKEN_EXPIRE_DAYS,
     create_access_token,
     create_refresh_token,
     hash_token,
 )
-from services.redis.rediska import redis_manager
-from utils.logger import get_logger
+from src.services.redis.rediska import redis_manager
+from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 

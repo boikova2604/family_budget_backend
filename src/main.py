@@ -5,8 +5,8 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
-from configuretion.app import App
-from utils.responses import api_responses
+from src.configuretion.app import App
+from src.utils.responses import api_responses
 
 app = App().app
 

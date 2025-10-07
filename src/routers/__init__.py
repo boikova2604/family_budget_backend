@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from routers.auth.router import router as auth_router
+from .auth.router import router as auth_router
 
 
 @dataclass(frozen=True)

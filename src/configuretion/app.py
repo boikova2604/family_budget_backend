@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 
-from routers import Router
-from utils.logger import get_logger
-from utils.orjson import ORJSONResponse
+from src.routers import Router
+from src.utils.logger import get_logger
+from src.utils.orjson import ORJSONResponse
 
 logger = get_logger(__name__)
 

@@ -56,11 +56,37 @@ uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 
 ### Запуск с Docker
 
+Проект включает удобный Makefile для управления Docker Compose:
+
 ```bash
-# Запуск всех сервисов (PostgreSQL, Redis, приложение)
-cd docker
-docker-compose up -d
+# Показать все доступные команды
+make help
+
+# Запустить все сервисы
+make up
+
+# Собрать и запустить
+make up-build
+
+# Остановить все сервисы
+make down
+
+# Запуск в режиме разработки (только БД и Redis)
+make dev
+
+# Показать логи
+make logs
+
+# Подключиться к контейнеру приложения
+make shell
 ```
+
+**Доступные сервисы:**
+- App (FastAPI): http://localhost:8000
+- PostgreSQL: localhost:5432
+- Redis: localhost:6379
+
+Подробная документация по Docker командам: [DOCKER.md](DOCKER.md)
 
 ## Структура проекта
 

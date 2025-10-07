@@ -113,24 +113,24 @@ db-backup: ## Создать резервную копию базы данных
 
 test: ## Запустить тесты
 	@echo "$(YELLOW)Запуск тестов...$(NC)"
-	$(DOCKER_COMPOSE) exec app pytest
+	$(DOCKER_COMPOSE) exec app uv run pytest
 
 test-cov: ## Запустить тесты с покрытием
 	@echo "$(YELLOW)Запуск тестов с покрытием...$(NC)"
-	$(DOCKER_COMPOSE) exec app pytest --cov=src --cov-report=html
+	$(DOCKER_COMPOSE) exec app uv run pytest --cov=src --cov-report=html
 
 lint: ## Запустить линтеры
 	@echo "$(YELLOW)Запуск линтеров...$(NC)"
-	$(DOCKER_COMPOSE) exec app ruff check src/ tests/
-	$(DOCKER_COMPOSE) exec app mypy src/
+	$(DOCKER_COMPOSE) exec app uv run ruff check src/ tests/
+	$(DOCKER_COMPOSE) exec app uv run mypy src/
 
 format: ## Форматировать код
 	@echo "$(YELLOW)Форматирование кода...$(NC)"
-	$(DOCKER_COMPOSE) exec app ruff format src/ tests/
+	$(DOCKER_COMPOSE) exec app uv run ruff format src/ tests/
 
 format-check: ## Проверить форматирование кода
 	@echo "$(YELLOW)Проверка форматирования...$(NC)"
-	$(DOCKER_COMPOSE) exec app ruff format --check src/ tests/
+	$(DOCKER_COMPOSE) exec app uv run ruff format --check src/ tests/
 
 # =============================================================================
 # Очистка

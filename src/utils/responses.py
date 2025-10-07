@@ -14,7 +14,7 @@ from utils.responses_schemas import (
 
 
 def api_responses(
-    success_model: type[BaseModel] = None,
+    success_model: type[BaseModel] | None = None,
     *extra_responses: dict[int, dict[str, Any] | type[BaseModel]],
 ) -> dict[int, dict[str, Any]]:
     responses = {

@@ -13,5 +13,5 @@ class User(Base):
 
     email: Mapped[str] = mapped_column(String(100), nullable=False)
     password: Mapped[str] = mapped_column(String(200), nullable=False)
-    name: Mapped[str] = mapped_column(String(32, nullable=True))
-    second_name: Mapped[str] = mapped_column(String(48), nullable=True)
+    name: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    second_name: Mapped[str | None] = mapped_column(String(48), nullable=True)

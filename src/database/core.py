@@ -46,7 +46,7 @@ def resolve_table_name(name):
 
 
 class CustomBase:
-    __repr_attrs__ = []
+    __repr_attrs__: list[str] = []
     __repr_max_length__ = 15
 
     @declared_attr

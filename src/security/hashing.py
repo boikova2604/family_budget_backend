@@ -1,5 +1,6 @@
-from passlib.hash import argon2
 from typing import cast
+
+from passlib.hash import argon2
 
 
 class Hasher:

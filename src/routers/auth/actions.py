@@ -34,8 +34,7 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
     email_exist = await user_dal.get_user_by_email(email=body.email)
     if email_exist:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Email is already exists."
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Email is already exists."
         )
 
     user = await user_dal.create_user(
@@ -48,17 +47,17 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
     if not user:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Something get wrong."
+            detail="Something get wrong.",
         )
 
     # Создаём access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     refresh_token = create_refresh_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
     )
 
     # Сохраняем хеши токенов в Redis
@@ -84,24 +83,22 @@ async def _sign_in(body: SingIn, session: AsyncSession) -> TokenResponse:
     user = await user_dal.get_user_by_email(email=body.email)
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found."
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found."
         )
 
     if not Hasher().verify_password(body.password, user.password):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid password."
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password."
         )
 
     # Создаём access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
     refresh_token = create_refresh_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
     )
 
     # Сохраняем хеши токенов в Redis
@@ -114,9 +111,7 @@ async def _sign_in(body: SingIn, session: AsyncSession) -> TokenResponse:
     )
 
     return TokenResponse(
-        access_token=access_token,
-        refresh_token=refresh_token,
-        token_type="bearer"
+        access_token=access_token, refresh_token=refresh_token, token_type="bearer"
     )
 
 
@@ -126,15 +121,15 @@ async def _verify_email(body: VerifyEmail, session: AsyncSession) -> MessageResp
     if not email_bytes:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token is invalid or expired."
+            detail="Token is invalid or expired.",
         )
-    
+
     email = email_bytes.decode() if isinstance(email_bytes, bytes) else email_bytes
-    
+
     # Помечаем email как верифицированный (если в модели будет поле is_verified)
     # В текущей модели User нет поля is_verify, поэтому просто удаляем токен
     await redis_manager.adelete(f"email_verify:{body.token}")
-    
+
     return MessageResponse(message="Successfully verify.")
 
 
@@ -145,29 +140,29 @@ async def _change_password(
     user_obj = await user_dal.get_user_by_email(email=user_email)
     if not user_obj:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found."
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found."
         )
 
     if not Hasher().verify_password(body.old_password, user_obj.password):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid old password."
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid old password."
         )
 
     await user_dal.update_user_password(
-        email=user_email, new_password_hash=Hasher().get_password_hash(body.new_password)
+        email=user_email,
+        new_password_hash=Hasher().get_password_hash(body.new_password),
     )
     return MessageResponse(message="Successfully change password.")
 
 
-async def _reset_password_request(body: ResetPasswordRequest, session: AsyncSession) -> MessageResponse:
+async def _reset_password_request(
+    body: ResetPasswordRequest, session: AsyncSession
+) -> MessageResponse:
     user_dal = UserDAL(session=session)
     user = await user_dal.get_user_by_email(email=body.email)
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found."
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found."
         )
 
     # TODO: Implement email service
@@ -180,28 +175,28 @@ async def _reset_password_request(body: ResetPasswordRequest, session: AsyncSess
     return MessageResponse(message="Reset password token sent.")
 
 
-async def _reset_password(body: ResetPasswordForm, session: AsyncSession) -> MessageResponse:
+async def _reset_password(
+    body: ResetPasswordForm, session: AsyncSession
+) -> MessageResponse:
     # Получаем email из Redis по токену сброса пароля
     email_bytes = await redis_manager.aget(f"password_reset:{body.token}")
     if not email_bytes:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Token is invalid or expired."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Token is invalid or expired."
         )
-    
+
     email = email_bytes.decode() if isinstance(email_bytes, bytes) else email_bytes
-    
+
     if body.new_password == "":
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Password is empty."
+            status_code=status.HTTP_403_FORBIDDEN, detail="Password is empty."
         )
-    
+
     await UserDAL(session=session).update_user_password(
         email=email, new_password_hash=Hasher().get_password_hash(body.new_password)
     )
-    
+
     # Удаляем использованный токен
     await redis_manager.adelete(f"password_reset:{body.token}")
-    
+
     return MessageResponse(message="Successfully change password.")

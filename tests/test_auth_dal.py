@@ -1,10 +1,9 @@
 """Tests for auth DAL module."""
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from uuid import uuid4
 
-from src.routers.auth.dal import UserDAL
 from src.routers.auth.models import User
 
 
@@ -19,19 +18,16 @@ class TestUserDAL:
         password = "hashed_password"
         name = "Test"
         second_name = "User"
-        
+
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = None
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.create_user(
-            email=email,
-            password=password,
-            name=name,
-            second_name=second_name
+            email=email, password=password, name=name, second_name=second_name
         )
-        
+
         # Assert
         assert isinstance(result, User)
         assert result.email == email
@@ -49,10 +45,10 @@ class TestUserDAL:
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = sample_user
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.get_user_by_id(user_id)
-        
+
         # Assert
         assert result == sample_user
         mock_session.execute.assert_called_once()
@@ -65,10 +61,10 @@ class TestUserDAL:
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = None
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.get_user_by_id(user_id)
-        
+
         # Assert
         assert result is None
 
@@ -80,10 +76,10 @@ class TestUserDAL:
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = sample_user
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.get_user_by_email(email)
-        
+
         # Assert
         assert result == sample_user
         mock_session.execute.assert_called_once()
@@ -96,15 +92,17 @@ class TestUserDAL:
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = None
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.get_user_by_email(email)
-        
+
         # Assert
         assert result is None
 
     @pytest.mark.asyncio
-    async def test_update_user_password_success(self, user_dal, mock_session, sample_user):
+    async def test_update_user_password_success(
+        self, user_dal, mock_session, sample_user
+    ):
         """Test successful password update."""
         # Arrange
         email = sample_user.email
@@ -112,13 +110,12 @@ class TestUserDAL:
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = sample_user
         mock_session.execute.return_value = mock_result
-        
+
         # Act
         result = await user_dal.update_user_password(
-            email=email,
-            new_password_hash=new_password_hash
+            email=email, new_password_hash=new_password_hash
         )
-        
+
         # Assert
         assert result == sample_user
         mock_session.execute.assert_called_once()

@@ -43,7 +43,9 @@ class UserDAL:
         result = await self.session.execute(select(User).where(User.email == email))
         return result.scalar_one_or_none()
 
-    async def update_user_password(self, *, email: str, new_password_hash: str) -> Optional[User]:
+    async def update_user_password(
+        self, *, email: str, new_password_hash: str
+    ) -> Optional[User]:
         result = await self.session.execute(
             update(User)
             .where(User.email == email)

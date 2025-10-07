@@ -69,4 +69,3 @@ class MessageResponse(BaseModel):
     message: str
 
     model_config = default_config
-

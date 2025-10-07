@@ -46,7 +46,7 @@ def sample_user():
         email="test@example.com",
         password="hashed_password",
         name="Test",
-        second_name="User"
+        second_name="User",
     )
 
 
@@ -57,17 +57,14 @@ def signup_data():
         email="test@example.com",
         password="testpassword123",
         name="Test",
-        second_name="User"
+        second_name="User",
     )
 
 
 @pytest.fixture
 def signin_data():
     """Sample signin data."""
-    return SingIn(
-        email="test@example.com",
-        password="testpassword123"
-    )
+    return SingIn(email="test@example.com", password="testpassword123")
 
 
 @pytest.fixture

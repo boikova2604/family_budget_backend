@@ -25,10 +25,10 @@ class TestSingUpSchema:
             "email": "test@example.com",
             "password": "testpassword123",
             "name": "Test",
-            "second_name": "User"
+            "second_name": "User",
         }
         signup = SingUp(**data)
-        
+
         assert signup.email == "test@example.com"
         assert signup.password == "testpassword123"
         assert signup.name == "Test"
@@ -36,12 +36,9 @@ class TestSingUpSchema:
 
     def test_singup_without_optional_fields(self):
         """Test signup without optional fields."""
-        data = {
-            "email": "test@example.com",
-            "password": "testpassword123"
-        }
+        data = {"email": "test@example.com", "password": "testpassword123"}
         signup = SingUp(**data)
-        
+
         assert signup.email == "test@example.com"
         assert signup.password == "testpassword123"
         assert signup.name is None
@@ -49,18 +46,15 @@ class TestSingUpSchema:
 
     def test_invalid_email(self):
         """Test invalid email format."""
-        data = {
-            "email": "invalid-email",
-            "password": "testpassword123"
-        }
-        
+        data = {"email": "invalid-email", "password": "testpassword123"}
+
         with pytest.raises(ValidationError):
             SingUp(**data)
 
     def test_missing_required_fields(self):
         """Test missing required fields."""
         data = {"email": "test@example.com"}
-        
+
         with pytest.raises(ValidationError):
             SingUp(**data)
 
@@ -75,10 +69,10 @@ class TestSingUpResponseSchema:
             "name": "Test",
             "second_name": "User",
             "access_token": "access_token_123",
-            "refresh_token": "refresh_token_123"
+            "refresh_token": "refresh_token_123",
         }
         response = SingUpResponse(**data)
-        
+
         assert response.email == "test@example.com"
         assert response.name == "Test"
         assert response.second_name == "User"
@@ -91,22 +85,16 @@ class TestSingInSchema:
 
     def test_valid_signin_data(self):
         """Test valid signin data."""
-        data = {
-            "email": "test@example.com",
-            "password": "testpassword123"
-        }
+        data = {"email": "test@example.com", "password": "testpassword123"}
         signin = SingIn(**data)
-        
+
         assert signin.email == "test@example.com"
         assert signin.password == "testpassword123"
 
     def test_invalid_email(self):
         """Test invalid email format."""
-        data = {
-            "email": "invalid-email",
-            "password": "testpassword123"
-        }
-        
+        data = {"email": "invalid-email", "password": "testpassword123"}
+
         with pytest.raises(ValidationError):
             SingIn(**data)
 
@@ -119,10 +107,10 @@ class TestTokenResponseSchema:
         data = {
             "access_token": "access_token_123",
             "refresh_token": "refresh_token_123",
-            "token_type": "bearer"
+            "token_type": "bearer",
         }
         response = TokenResponse(**data)
-        
+
         assert response.access_token == "access_token_123"
         assert response.refresh_token == "refresh_token_123"
         assert response.token_type == "bearer"
@@ -131,10 +119,10 @@ class TestTokenResponseSchema:
         """Test default token type."""
         data = {
             "access_token": "access_token_123",
-            "refresh_token": "refresh_token_123"
+            "refresh_token": "refresh_token_123",
         }
         response = TokenResponse(**data)
-        
+
         assert response.token_type == "bearer"
 
 
@@ -145,7 +133,7 @@ class TestMessageResponseSchema:
         """Test valid message response."""
         data = {"message": "Success message"}
         response = MessageResponse(**data)
-        
+
         assert response.message == "Success message"
 
 
@@ -154,12 +142,9 @@ class TestChangePasswordSchema:
 
     def test_valid_change_password_data(self):
         """Test valid change password data."""
-        data = {
-            "old_password": "oldpassword123",
-            "new_password": "newpassword123"
-        }
+        data = {"old_password": "oldpassword123", "new_password": "newpassword123"}
         change_password = ChangePassword(**data)
-        
+
         assert change_password.old_password == "oldpassword123"
         assert change_password.new_password == "newpassword123"
 
@@ -171,7 +156,7 @@ class TestResetPasswordRequestSchema:
         """Test valid reset request data."""
         data = {"email": "test@example.com"}
         reset_request = ResetPasswordRequest(**data)
-        
+
         assert reset_request.email == "test@example.com"
 
 
@@ -180,12 +165,9 @@ class TestResetPasswordFormSchema:
 
     def test_valid_reset_form_data(self):
         """Test valid reset form data."""
-        data = {
-            "token": "reset_token_123",
-            "new_password": "newpassword123"
-        }
+        data = {"token": "reset_token_123", "new_password": "newpassword123"}
         reset_form = ResetPasswordForm(**data)
-        
+
         assert reset_form.token == "reset_token_123"
         assert reset_form.new_password == "newpassword123"
 
@@ -197,5 +179,5 @@ class TestVerifyEmailSchema:
         """Test valid verify email data."""
         data = {"token": "verify_token_123"}
         verify_email = VerifyEmail(**data)
-        
+
         assert verify_email.token == "verify_token_123"

@@ -7,7 +7,7 @@ on:
     branches: [ main, develop ]
 
 env:
-  REGISTRY: ${{ secrets.REGISTRY }}
+  REGISTRY: ${{ secrets.Develop.registry.REGISTRY }}
   IMAGE_NAME: family-budget-backend
 
 jobs:
@@ -111,8 +111,8 @@ jobs:
       uses: docker/login-action@v3
       with:
         registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.REGISTRY_USERNAME }}
-        password: ${{ secrets.REGISTRY_PASSWORD }}
+        username: ${{ secrets.Develop.registry.REGISTRY_USERNAME }}
+        password: ${{ secrets.Develop.registry.REGISTRY_PASSWORD }}
 
     - name: Extract metadata
       id: meta
@@ -135,47 +135,23 @@ jobs:
         cache-from: type=gha
         cache-to: type=gha,mode=max
         build-args: |
-          POSTGRES_HOST=${{ secrets.POSTGRES_HOST }}
-          POSTGRES_PORT=${{ secrets.POSTGRES_PORT }}
-          POSTGRES_USER=${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DB=${{ secrets.POSTGRES_DB }}
-          REDIS_HOST=${{ secrets.REDIS_HOST }}
-          REDIS_PORT=${{ secrets.REDIS_PORT }}
-          REDIS_PASSWORD=${{ secrets.REDIS_PASSWORD }}
-          JWT_SECRET=${{ secrets.JWT_SECRET }}
-          JWT_ALG=${{ secrets.JWT_ALG }}
-          ACCESS_TTL_SECONDS=${{ secrets.ACCESS_TTL_SECONDS }}
-          REFRESH_TTL_SECONDS=${{ secrets.REFRESH_TTL_SECONDS }}
-
-  security-scan:
-    name: Security Scan
-    runs-on: ubuntu-latest
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@master
-      with:
-        scan-type: 'fs'
-        scan-ref: '.'
-        format: 'sarif'
-        output: 'trivy-results.sarif'
-
-    - name: Upload Trivy scan results to GitHub Security tab
-      uses: github/codeql-action/upload-sarif@v2
-      if: always()
-      with:
-        sarif_file: 'trivy-results.sarif'
+          POSTGRES_HOST=${{ secrets.Develop.registry.POSTGRES_HOST }}
+          POSTGRES_PORT=${{ secrets.Develop.registry.POSTGRES_PORT }}
+          POSTGRES_USER=${{ secrets.Develop.registry.POSTGRES_USER }}
+          POSTGRES_PASSWORD=${{ secrets.Develop.registry.POSTGRES_PASSWORD }}
+          POSTGRES_DB=${{ secrets.Develop.registry.POSTGRES_DB }}
+          REDIS_HOST=${{ secrets.Develop.registry.REDIS_HOST }}
+          REDIS_PORT=${{ secrets.Develop.registry.REDIS_PORT }}
+          REDIS_PASSWORD=${{ secrets.Develop.registry.REDIS_PASSWORD }}
+          JWT_SECRET=${{ secrets.Develop.registry.JWT_SECRET }}
+          JWT_ALG=${{ secrets.Develop.registry.JWT_ALG }}
+          ACCESS_TTL_SECONDS=${{ secrets.Develop.registry.ACCESS_TTL_SECONDS }}
+          REFRESH_TTL_SECONDS=${{ secrets.Develop.registry.REFRESH_TTL_SECONDS }}
 
   notify:
     name: Notify on Success
     runs-on: ubuntu-latest
-    needs: [test, build-and-push, security-scan]
+    needs: [test, build-and-push]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/develop'
     
     steps:

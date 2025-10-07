@@ -1,15 +1,16 @@
-from datetime import datetime, timedelta, timezone
+import hashlib
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
 import jwt
+from fastapi import HTTPException, status
 from jwt import PyJWTError
 from passlib.context import CryptContext
-from fastapi import HTTPException, status
-from typing import Optional, Dict, Any
-import secrets
-import hashlib
-from services.redis.rediska import redis_manager
-from config import jwt_cfg
-from utils.logger import get_logger
 
+from config import jwt_cfg
+from services.redis.rediska import redis_manager
+from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -20,12 +21,12 @@ REFRESH_TOKEN_EXPIRE_DAYS = 30  # Default 30 days for refresh tokens
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = datetime.now(UTC) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+        expire = datetime.now(UTC) + timedelta(minutes=15)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(
         to_encode, jwt_cfg.jwt_secret, algorithm=jwt_cfg.jwt_algorithm
@@ -33,13 +34,13 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return encoded_jwt
 
 
-def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """Create a refresh token with longer expiration time"""
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = datetime.now(UTC) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+        expire = datetime.now(UTC) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
 
     # Add token type and expiration
     to_encode.update(
@@ -61,7 +62,7 @@ def hash_token(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
 
-async def verify_refresh_token(token: str) -> Dict[str, Any]:
+async def verify_refresh_token(token: str) -> dict[str, Any]:
     """Verify and decode a refresh token using a single Redis read."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -102,7 +103,7 @@ async def verify_refresh_token(token: str) -> Dict[str, Any]:
 
     except PyJWTError as e:
         logger.warning(f"verify_refresh_token: PyJWTError: {e}")
-        raise credentials_exception
+        raise credentials_exception from e
 
 
 async def verify_token(token: str) -> str:
@@ -149,4 +150,4 @@ async def verify_token_with_payload(token: str) -> tuple[str, dict]:
         return username, payload
     except PyJWTError as e:
         logger.warning(f"verify_token: PyJWTError: {e}")
-        raise credentials_exception
+        raise credentials_exception from e

@@ -4,14 +4,14 @@ import pytest
 from pydantic import ValidationError
 
 from src.routers.auth.schemas import (
+    ChangePassword,
+    MessageResponse,
+    ResetPasswordForm,
+    ResetPasswordRequest,
+    SingIn,
     SingUp,
     SingUpResponse,
-    SingIn,
     TokenResponse,
-    MessageResponse,
-    ChangePassword,
-    ResetPasswordRequest,
-    ResetPasswordForm,
     VerifyEmail,
 )
 

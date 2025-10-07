@@ -1,22 +1,23 @@
 """Tests for auth actions module."""
 
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
 from fastapi import HTTPException, status
 
 from src.routers.auth.actions import (
-    _sign_up,
-    _sign_in,
-    _verify_email,
     _change_password,
-    _reset_password_request,
     _reset_password,
+    _reset_password_request,
+    _sign_in,
+    _sign_up,
+    _verify_email,
 )
 from src.routers.auth.schemas import (
-    VerifyEmail,
     ChangePassword,
-    ResetPasswordRequest,
     ResetPasswordForm,
+    ResetPasswordRequest,
+    VerifyEmail,
 )
 
 

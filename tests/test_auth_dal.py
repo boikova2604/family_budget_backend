@@ -1,8 +1,9 @@
 """Tests for auth DAL module."""
 
-import pytest
 from unittest.mock import MagicMock
 from uuid import uuid4
+
+import pytest
 
 from src.routers.auth.models import User
 

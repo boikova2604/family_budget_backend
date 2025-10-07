@@ -1,20 +1,22 @@
-from typing import Dict, Any, Type, Union
-from pydantic import BaseModel
+from typing import Any
+
 from fastapi import status
+from pydantic import BaseModel
+
 from utils.responses_schemas import (
     BadRequestError,
-    UnauthorizedError,
     ForbiddenError,
+    InternalError,
     NotFoundError,
     TooManyRequestsError,
-    InternalError,
+    UnauthorizedError,
 )
 
 
 def api_responses(
-    success_model: Type[BaseModel] = None,
-    *extra_responses: Dict[int, Union[Dict[str, Any], Type[BaseModel]]],
-) -> Dict[int, Dict[str, Any]]:
+    success_model: type[BaseModel] = None,
+    *extra_responses: dict[int, dict[str, Any] | type[BaseModel]],
+) -> dict[int, dict[str, Any]]:
     responses = {
         status.HTTP_400_BAD_REQUEST: {
             "description": "Bad Request",

@@ -1,14 +1,15 @@
 """Pytest configuration and fixtures for auth tests."""
 
-import pytest
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
-from sqlalchemy.ext.asyncio import AsyncSession
 from uuid import uuid4
 
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.routers.auth.dal import UserDAL
-from src.routers.auth.schemas import SingUp, SingIn
 from src.routers.auth.models import User
+from src.routers.auth.schemas import SingIn, SingUp
 
 
 @pytest.fixture

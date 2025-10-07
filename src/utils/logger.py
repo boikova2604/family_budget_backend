@@ -1,6 +1,5 @@
 import logging
 import sys
-from typing import Optional
 
 # Настраиваем root logger для вывода всех сообщений
 logging.basicConfig(
@@ -14,7 +13,7 @@ logging.basicConfig(
 def setup_logger(
     name: str = __name__,
     level: int = logging.DEBUG,  # Меняем уровень на DEBUG
-    format_string: Optional[str] = None,
+    format_string: str | None = None,
     log_to_file: bool = False,
     log_file_path: str = "app.log",
 ) -> logging.Logger:

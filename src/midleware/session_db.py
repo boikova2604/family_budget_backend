@@ -3,8 +3,9 @@ Database session middleware для автоматического управле
 """
 
 from fastapi import Request
-from starlette.middleware.base import BaseHTTPMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.middleware.base import BaseHTTPMiddleware
+
 from database.core import engine
 from utils.logger import get_logger
 

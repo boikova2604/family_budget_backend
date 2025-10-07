@@ -1,8 +1,9 @@
-from fastapi import Request, HTTPException, status
-from security.security import verify_token
 from typing import Annotated
-from fastapi import Depends
+
+from fastapi import Depends, HTTPException, Request, status
 from main_schemas import User
+
+from security.security import verify_token
 
 
 def get_current_user(request: Request):

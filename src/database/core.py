@@ -1,8 +1,8 @@
 import re
 
 from sqlalchemy import inspect, make_url
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine, AsyncSession
-from sqlalchemy.orm import declared_attr, declarative_base
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.orm import declarative_base, declared_attr
 from starlette.requests import Request
 
 from config import postgres_cfg

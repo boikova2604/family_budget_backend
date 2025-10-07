@@ -3,27 +3,27 @@ from datetime import timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.redis.rediska import redis_manager
 from routers.auth.dal import UserDAL
 from routers.auth.schemas import (
+    ChangePassword,
+    MessageResponse,
+    ResetPasswordForm,
+    ResetPasswordRequest,
+    SingIn,
     SingUp,
     SingUpResponse,
-    SingIn,
     TokenResponse,
-    MessageResponse,
-    ChangePassword,
-    ResetPasswordRequest,
-    ResetPasswordForm,
     VerifyEmail,
 )
 from security.hashing import Hasher
 from security.security import (
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_DAYS,
     create_access_token,
     create_refresh_token,
     hash_token,
-    ACCESS_TOKEN_EXPIRE_MINUTES,
-    REFRESH_TOKEN_EXPIRE_DAYS,
 )
+from services.redis.rediska import redis_manager
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -123,8 +123,6 @@ async def _verify_email(body: VerifyEmail, session: AsyncSession) -> MessageResp
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token is invalid or expired.",
         )
-
-    email = email_bytes.decode() if isinstance(email_bytes, bytes) else email_bytes
 
     # Помечаем email как верифицированный (если в модели будет поле is_verified)
     # В текущей модели User нет поля is_verify, поэтому просто удаляем токен

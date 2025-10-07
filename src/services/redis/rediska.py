@@ -1,10 +1,12 @@
-import redis
 import json
-from typing import Optional, List, Any
-from utils.logger import get_logger
 import os
-from time import sleep
 from functools import wraps
+from time import sleep
+from typing import Any
+
+import redis
+
+from utils.logger import get_logger
 
 # Инициализируем логгер
 logger = get_logger(__name__)
@@ -43,7 +45,7 @@ class RedisManager:
         )
 
     # Базовые методы для работы с ключами
-    async def set_record(self, key: str, value: str, ttl: Optional[int] = None) -> bool:
+    async def set_record(self, key: str, value: str, ttl: int | None = None) -> bool:
         """Устанавливает запись в Redis с опциональным TTL."""
         try:
             if ttl:
@@ -54,7 +56,7 @@ class RedisManager:
             logger.error(f"Error setting record in Redis: {e}")
             return False
 
-    async def get_record(self, key: str) -> Optional[str]:
+    async def get_record(self, key: str) -> str | None:
         """Получает запись из Redis по ключу."""
         try:
             return self.redis_client.get(key)
@@ -103,7 +105,7 @@ class RedisManager:
             logger.error(f"Error removing from set in Redis: {e}")
             return 0
 
-    async def smembers(self, key: str) -> List[str]:
+    async def smembers(self, key: str) -> list[str]:
         """Получает все элементы множества."""
         try:
             return list(self.redis_client.smembers(key))
@@ -128,7 +130,7 @@ class RedisManager:
             logger.error(f"Error setting hash field in Redis: {e}")
             return False
 
-    async def hget(self, key: str, field: str) -> Optional[str]:
+    async def hget(self, key: str, field: str) -> str | None:
         """Получает поле из хеша."""
         try:
             return self.redis_client.hget(key, field)
@@ -169,7 +171,7 @@ class RedisManager:
             logger.error(f"Error pushing to list in Redis: {e}")
             return 0
 
-    async def lpop(self, key: str) -> Optional[str]:
+    async def lpop(self, key: str) -> str | None:
         """Извлекает элемент из начала списка."""
         try:
             return self.redis_client.lpop(key)
@@ -177,7 +179,7 @@ class RedisManager:
             logger.error(f"Error popping from list in Redis: {e}")
             return None
 
-    async def rpop(self, key: str) -> Optional[str]:
+    async def rpop(self, key: str) -> str | None:
         """Извлекает элемент из конца списка."""
         try:
             return self.redis_client.rpop(key)
@@ -185,7 +187,7 @@ class RedisManager:
             logger.error(f"Error popping from list in Redis: {e}")
             return None
 
-    async def lrange(self, key: str, start: int, end: int) -> List[str]:
+    async def lrange(self, key: str, start: int, end: int) -> list[str]:
         """Получает диапазон элементов из списка."""
         try:
             return self.redis_client.lrange(key, start, end)
@@ -194,7 +196,7 @@ class RedisManager:
             return []
 
     # Методы для поиска ключей
-    async def keys(self, pattern: str) -> List[str]:
+    async def keys(self, pattern: str) -> list[str]:
         """Находит ключи по паттерну."""
         try:
             return self.redis_client.keys(pattern)
@@ -212,7 +214,7 @@ class RedisManager:
             return -1
 
     # Методы для работы с JSON
-    async def set_json(self, key: str, data: Any, ttl: Optional[int] = None) -> bool:
+    async def set_json(self, key: str, data: Any, ttl: int | None = None) -> bool:
         """Сохраняет JSON данные в Redis."""
         try:
             json_data = json.dumps(data, ensure_ascii=False)
@@ -221,7 +223,7 @@ class RedisManager:
             logger.error(f"Error setting JSON in Redis: {e}")
             return False
 
-    async def get_json(self, key: str) -> Optional[Any]:
+    async def get_json(self, key: str) -> Any | None:
         """Получает JSON данные из Redis."""
         try:
             data = await self.get_record(key)
@@ -233,7 +235,7 @@ class RedisManager:
             return None
 
     # Методы для работы с токенами (совместимость)
-    def get_token(self, username: str) -> Optional[str]:
+    def get_token(self, username: str) -> str | None:
         """Получает токен пользователя из Redis."""
         try:
             return self.redis_client.get(f"token:{username}")

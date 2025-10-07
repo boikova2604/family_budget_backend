@@ -1,4 +1,3 @@
-from typing import Optional
 from uuid import UUID
 
 from sqlalchemy import select, update
@@ -18,8 +17,8 @@ class UserDAL:
         *,
         email: str,
         password: str,
-        name: Optional[str] = None,
-        second_name: Optional[str] = None,
+        name: str | None = None,
+        second_name: str | None = None,
     ) -> User:
         """Create a new user.
 
@@ -35,17 +34,17 @@ class UserDAL:
         await self.session.flush()
         return user
 
-    async def get_user_by_id(self, user_id: UUID) -> Optional[User]:
+    async def get_user_by_id(self, user_id: UUID) -> User | None:
         result = await self.session.execute(select(User).where(User.id == user_id))
         return result.scalar_one_or_none()
 
-    async def get_user_by_email(self, email: str) -> Optional[User]:
+    async def get_user_by_email(self, email: str) -> User | None:
         result = await self.session.execute(select(User).where(User.email == email))
         return result.scalar_one_or_none()
 
     async def update_user_password(
         self, *, email: str, new_password_hash: str
-    ) -> Optional[User]:
+    ) -> User | None:
         result = await self.session.execute(
             update(User)
             .where(User.email == email)

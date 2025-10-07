@@ -1,7 +1,9 @@
 import uuid
 from uuid import UUID
-from sqlalchemy import types, String
+
+from sqlalchemy import String, types
 from sqlalchemy.orm import Mapped, mapped_column
+
 from database.core import Base
 
 

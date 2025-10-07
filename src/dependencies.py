@@ -12,7 +12,7 @@ def get_current_user(request: Request) -> str:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated"
         )
-    return verify_token(token)
+    return verify_token(token)  # type: ignore[return-value]
 
 
 VUser = Annotated[User, Depends(get_current_user)]

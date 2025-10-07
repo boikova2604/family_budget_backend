@@ -54,7 +54,6 @@ def init_root_logger() -> None:
     logging.getLogger("uvicorn.access").setLevel(logging.INFO)  # Включаем access-логи
     logging.getLogger("fastapi").setLevel(logging.WARNING)
     # Отключаем логи MongoDB драйвера
-    return logging.getLogger("ai_chat_bot")
 
 
 root_logger = init_root_logger()

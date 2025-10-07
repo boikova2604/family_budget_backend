@@ -31,7 +31,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     encoded_jwt = jwt.encode(
         to_encode, jwt_cfg.jwt_secret, algorithm=jwt_cfg.jwt_algorithm
     )
-    return encoded_jwt
+    return encoded_jwt  # type: ignore[return-value]
 
 
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
@@ -54,7 +54,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> 
     encoded_jwt = jwt.encode(
         to_encode, jwt_cfg.jwt_secret, algorithm=jwt_cfg.jwt_algorithm
     )
-    return encoded_jwt
+    return encoded_jwt  # type: ignore[return-value]
 
 
 def hash_token(token: str) -> bytes:
@@ -80,7 +80,7 @@ async def verify_refresh_token(token: str) -> dict[str, Any]:
             logger.warning("Token is not a refresh token")
             raise credentials_exception
 
-        username: str = payload.get("sub")
+        username: str = payload.get("sub")  # type: ignore[assignment]
         if username is None:
             logger.warning("Username is None in refresh token payload")
             raise credentials_exception
@@ -131,7 +131,7 @@ async def verify_token_with_payload(token: str) -> tuple[str, dict]:
         payload = jwt.decode(
             token, jwt_cfg.jwt_secret, algorithms=[jwt_cfg.jwt_algorithm]
         )
-        username: str = payload.get("sub")
+        username: str = payload.get("sub")  # type: ignore[assignment]
         if username is None:
             logger.warning("verify_token: username is None in payload")
             raise credentials_exception

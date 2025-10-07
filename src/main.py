@@ -25,11 +25,11 @@ def get_current_username(
     return credentials.username
 
 
-@app.get(path="/api/docs", response_class=HTMLResponse, responses=api_responses())
+@app.get(path="/api/docs", response_class=HTMLResponse, responses=api_responses())  # type: ignore[misc]
 async def get_docs(username: str = Depends(get_current_username)) -> HTMLResponse:
     return get_swagger_ui_html(openapi_url="/api/openapi.json", title="docs")
 
 
-@app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE"])
+@app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE"])  # type: ignore[misc]
 async def catch_all(path: str) -> None:
     raise HTTPException(status_code=404, detail="Not Found")

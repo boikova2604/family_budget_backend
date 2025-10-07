@@ -23,7 +23,7 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
     откатывает при ошибке и закрывает сессию в любом случае.
     """
 
-    async def dispatch(self, request: Request, call_next) -> Any:
+    async def dispatch(self, request: Request, call_next: Any) -> Any:
         """Обработка запроса с управлением сессией БД"""
         async with AsyncSession(engine) as session:
             # Добавляем сессию в state запроса для доступа в handlers

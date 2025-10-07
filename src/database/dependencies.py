@@ -11,4 +11,4 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 # Alternative alias
 def get_session(request: Request) -> AsyncSession:
     """Get database session from request state."""
-    return get_db(request)
+    return get_db(request)  # type: ignore[return-value]

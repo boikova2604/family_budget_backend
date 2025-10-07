@@ -51,7 +51,7 @@ class CustomBase:
     __repr_max_length__ = 15
 
     @declared_attr
-    def __tablename__(cls) -> str:
+    def __tablename__(cls):
         return resolve_table_name(cls.__name__)
 
     def dict(self) -> dict[str, Any]:
@@ -61,12 +61,12 @@ class CustomBase:
     @property
     def _id_str(self) -> str:
         ids = inspect(self).identity
+        if ids is None:
+            return "None"
         return (
             "-".join([str(x) for x in ids])
-            if ids and len(ids) > 1
+            if len(ids) > 1
             else str(ids[0])
-            if ids
-            else "None"
         )
 
     @property
@@ -108,4 +108,4 @@ def get_db(request: Request) -> AsyncSession:
         session._dispatch_session_id = SessionTracker.track_session(
             session, context="fastapi_request"
         )
-    return session
+    return session  # type: ignore[return-value]

@@ -1,0 +1,80 @@
+"""Pytest configuration and fixtures for auth tests."""
+
+import pytest
+import asyncio
+from unittest.mock import AsyncMock, MagicMock
+from sqlalchemy.ext.asyncio import AsyncSession
+from uuid import uuid4
+
+from src.routers.auth.dal import UserDAL
+from src.routers.auth.schemas import SingUp, SingIn
+from src.routers.auth.models import User
+
+
+@pytest.fixture
+def event_loop():
+    """Create an instance of the default event loop for the test session."""
+    loop = asyncio.get_event_loop_policy().new_event_loop()
+    yield loop
+    loop.close()
+
+
+@pytest.fixture
+def mock_session():
+    """Mock AsyncSession for testing."""
+    session = AsyncMock(spec=AsyncSession)
+    session.execute = AsyncMock()
+    session.add = MagicMock()
+    session.flush = AsyncMock()
+    session.commit = AsyncMock()
+    session.rollback = AsyncMock()
+    session.close = AsyncMock()
+    return session
+
+
+@pytest.fixture
+def user_dal(mock_session):
+    """UserDAL instance with mocked session."""
+    return UserDAL(session=mock_session)
+
+
+@pytest.fixture
+def sample_user():
+    """Sample user data for testing."""
+    return User(
+        id=uuid4(),
+        email="test@example.com",
+        password="hashed_password",
+        name="Test",
+        second_name="User"
+    )
+
+
+@pytest.fixture
+def signup_data():
+    """Sample signup data."""
+    return SingUp(
+        email="test@example.com",
+        password="testpassword123",
+        name="Test",
+        second_name="User"
+    )
+
+
+@pytest.fixture
+def signin_data():
+    """Sample signin data."""
+    return SingIn(
+        email="test@example.com",
+        password="testpassword123"
+    )
+
+
+@pytest.fixture
+def mock_redis_manager():
+    """Mock Redis manager for testing."""
+    redis_mock = AsyncMock()
+    redis_mock.aset_tokens_pipelined = AsyncMock()
+    redis_mock.aget = AsyncMock()
+    redis_mock.adelete = AsyncMock()
+    return redis_mock

@@ -8,9 +8,9 @@ from fastapi import HTTPException, status
 from jwt import PyJWTError
 from passlib.context import CryptContext
 
-from config import jwt_cfg
-from services.redis.rediska import redis_manager
-from utils.logger import get_logger
+from src.config import jwt_cfg
+from src.services.redis.rediska import redis_manager
+from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 

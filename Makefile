@@ -121,18 +121,16 @@ test-cov: ## Запустить тесты с покрытием
 
 lint: ## Запустить линтеры
 	@echo "$(YELLOW)Запуск линтеров...$(NC)"
-	$(DOCKER_COMPOSE) exec app flake8 src/
+	$(DOCKER_COMPOSE) exec app ruff check src/ tests/
 	$(DOCKER_COMPOSE) exec app mypy src/
 
 format: ## Форматировать код
 	@echo "$(YELLOW)Форматирование кода...$(NC)"
-	$(DOCKER_COMPOSE) exec app black src/
-	$(DOCKER_COMPOSE) exec app isort src/
+	$(DOCKER_COMPOSE) exec app ruff format src/ tests/
 
 format-check: ## Проверить форматирование кода
 	@echo "$(YELLOW)Проверка форматирования...$(NC)"
-	$(DOCKER_COMPOSE) exec app black --check src/
-	$(DOCKER_COMPOSE) exec app isort --check-only src/
+	$(DOCKER_COMPOSE) exec app ruff format --check src/ tests/
 
 # =============================================================================
 # Очистка

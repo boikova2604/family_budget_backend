@@ -6,8 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.orm import declarative_base, declared_attr
 from starlette.requests import Request
 
-from config import postgres_cfg
-from database.logging import SessionTracker
+from ..config import postgres_cfg
+from .logging import SessionTracker
 
 
 def create_db_engine(connection_string: str) -> AsyncEngine:

@@ -31,5 +31,5 @@ async def get_docs(username: str = Depends(get_current_username)) -> HTMLRespons
 
 
 @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE"])
-async def catch_all(path: str):
+async def catch_all(path: str) -> None:
     raise HTTPException(status_code=404, detail="Not Found")

@@ -6,7 +6,7 @@ from main_schemas import User
 from security.security import verify_token
 
 
-def get_current_user(request: Request):
+def get_current_user(request: Request) -> str:
     token = request.cookies.get("session_id")
     if not token:
         raise HTTPException(

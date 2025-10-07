@@ -8,7 +8,7 @@ logger = get_logger(__name__)
 
 
 class App:
-    def __init__(self):
+    def __init__(self) -> None:
         self._app = FastAPI(
             title="Family Budget API",
             description="Family Budget API",

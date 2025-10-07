@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database.core import get_db
@@ -9,6 +9,6 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
 # Alternative alias
-def get_session(request) -> AsyncSession:
+def get_session(request: Request) -> AsyncSession:
     """Get database session from request state."""
     return get_db(request)

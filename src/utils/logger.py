@@ -48,7 +48,7 @@ def get_logger(name: str = __name__) -> logging.Logger:
     return logging.getLogger(name)
 
 
-def init_root_logger():
+def init_root_logger() -> None:
     # Отключаем логи от uvicorn и других библиотек на уровне INFO
     logging.getLogger("uvicorn").setLevel(logging.WARNING)
     logging.getLogger("uvicorn.access").setLevel(logging.INFO)  # Включаем access-логи

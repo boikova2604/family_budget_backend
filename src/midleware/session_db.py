@@ -2,6 +2,8 @@
 Database session middleware для автоматического управления транзакциями
 """
 
+from typing import Any
+
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -21,7 +23,7 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
     откатывает при ошибке и закрывает сессию в любом случае.
     """
 
-    async def dispatch(self, request: Request, call_next):
+    async def dispatch(self, request: Request, call_next) -> Any:
         """Обработка запроса с управлением сессией БД"""
         async with AsyncSession(engine) as session:
             # Добавляем сессию в state запроса для доступа в handlers

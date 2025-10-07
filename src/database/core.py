@@ -1,4 +1,5 @@
 import re
+from typing import Any
 
 from sqlalchemy import inspect, make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
@@ -39,7 +40,7 @@ def create_db_engine(connection_string: str) -> AsyncEngine:
 engine = create_db_engine(postgres_cfg.url)
 
 
-def resolve_table_name(name):
+def resolve_table_name(name: str) -> str:
     """Resolves table names to their mapped names."""
     names = re.split("(?=[A-Z])", name)
     return "_".join([x.lower() for x in names if x])
@@ -50,15 +51,15 @@ class CustomBase:
     __repr_max_length__ = 15
 
     @declared_attr
-    def __tablename__(cls):
+    def __tablename__(cls) -> str:
         return resolve_table_name(cls.__name__)
 
-    def dict(self):
+    def dict(self) -> dict[str, Any]:
         """Returns a dict representation of a model."""
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}
 
     @property
-    def _id_str(self):
+    def _id_str(self) -> str:
         ids = inspect(self).identity
         return (
             "-".join([str(x) for x in ids])
@@ -69,7 +70,7 @@ class CustomBase:
         )
 
     @property
-    def _repr_attrs_str(self):
+    def _repr_attrs_str(self) -> str:
         max_length = self.__repr_max_length__
 
         values = []
@@ -92,7 +93,7 @@ class CustomBase:
 
         return " ".join(values)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         id_str = f"#{self._id_str}" if self._id_str else ""
         return f"<{self.__class__.__name__} {id_str} {self._repr_attrs_str if self._repr_attrs_str else ''}>"
 

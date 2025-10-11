@@ -30,7 +30,7 @@ class RedisConfig:
     host: str = os.getenv("REDIS_HOST", "localhost")
     port: int = int(os.getenv("REDIS_PORT", "6379"))
     password: str = os.getenv("REDIS_PASSWORD", "password")
-    db: int = int(os.getenv("REDIS_DB", "0"))
+    db: int = int(os.getenv("REDIS_DB", "9"))
 
 
 # Create instances

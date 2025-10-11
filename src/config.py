@@ -30,10 +30,22 @@ class RedisConfig:
     host: str = os.getenv("REDIS_HOST", "localhost")
     port: int = int(os.getenv("REDIS_PORT", "6379"))
     password: str = os.getenv("REDIS_PASSWORD", "password")
-    db: int = int(os.getenv("REDIS_DB", "9"))
+    db: int = int(os.getenv("REDIS_DB", "0"))
+
+    def dict(self) -> dict:
+        """Return configuration as dictionary for Redis client."""
+        return {
+            "host": self.host,
+            "port": self.port,
+            "password": self.password,
+            "db": self.db,
+        }
 
 
 # Create instances
 postgres_cfg = PostgresConfig()
 jwt_cfg = JWTConfig()
 redis_cfg = RedisConfig()
+
+# Alias for compatibility with rediska.py
+redis = redis_cfg

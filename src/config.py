@@ -24,6 +24,16 @@ class JWTConfig:
     jwt_exp: int = int(os.getenv("ACCESS_TTL_SECONDS", "900"))
 
 
+@dataclass
+class RedisConfig:
+    """Redis configuration."""
+    host: str = os.getenv("REDIS_HOST", "localhost")
+    port: int = int(os.getenv("REDIS_PORT", "6379"))
+    password: str = os.getenv("REDIS_PASSWORD", "password")
+    db: int = int(os.getenv("REDIS_DB", "0"))
+
+
 # Create instances
 postgres_cfg = PostgresConfig()
 jwt_cfg = JWTConfig()
+redis_cfg = RedisConfig()

@@ -71,15 +71,31 @@ status: ## Показать статус сервисов
 # Разработка
 # =============================================================================
 
-dev: ## Запустить в режиме разработки
-	@echo "$(YELLOW)Запуск в режиме разработки...$(NC)"
+dev: ## Запустить только БД и Redis для локальной разработки
+	@echo "$(YELLOW)Запуск БД и Redis для локальной разработки...$(NC)"
 	$(DOCKER_COMPOSE) up -d postgres redis
-	@echo "$(GREEN)База данных и Redis запущены. Запустите приложение локально:$(NC)"
-	@echo "  uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000"
+	@echo "$(GREEN)✅ База данных и Redis запущены$(NC)"
+	@echo "$(YELLOW)Теперь запустите приложение локально:$(NC)"
+	@echo "  make run-local"
 
 dev-full: ## Запустить все сервисы включая приложение в dev режиме
 	@echo "$(YELLOW)Запуск всех сервисов в режиме разработки...$(NC)"
 	$(DOCKER_COMPOSE) up -d
+
+run-local: ## Запустить приложение локально (требует запущенные БД и Redis)
+	@echo "$(YELLOW)Запуск приложения локально...$(NC)"
+	@echo "$(GREEN)Приложение доступно по адресу: http://localhost:8000$(NC)"
+	@echo "$(GREEN)API документация: http://localhost:8000/api/docs$(NC)"
+	uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+
+run-local-dev: dev run-local ## Полный запуск для локальной разработки (БД + Redis + приложение)
+
+stop-local: ## Остановить только БД и Redis (для локальной разработки)
+	@echo "$(YELLOW)Остановка БД и Redis...$(NC)"
+	$(DOCKER_COMPOSE) stop postgres redis
+	@echo "$(GREEN)✅ База данных и Redis остановлены$(NC)"
+
+restart-local: stop-local dev ## Перезапустить БД и Redis для локальной разработки
 
 shell: ## Подключиться к контейнеру приложения
 	$(DOCKER_COMPOSE) exec app /bin/bash
@@ -111,26 +127,47 @@ db-backup: ## Создать резервную копию базы данных
 # Тестирование и качество кода
 # =============================================================================
 
-test: ## Запустить тесты
-	@echo "$(YELLOW)Запуск тестов...$(NC)"
+test: ## Запустить тесты в Docker
+	@echo "$(YELLOW)Запуск тестов в Docker...$(NC)"
 	$(DOCKER_COMPOSE) exec app uv run pytest
 
-test-cov: ## Запустить тесты с покрытием
-	@echo "$(YELLOW)Запуск тестов с покрытием...$(NC)"
+test-local: ## Запустить тесты локально
+	@echo "$(YELLOW)Запуск тестов локально...$(NC)"
+	uv run pytest
+
+test-cov: ## Запустить тесты с покрытием в Docker
+	@echo "$(YELLOW)Запуск тестов с покрытием в Docker...$(NC)"
 	$(DOCKER_COMPOSE) exec app uv run pytest --cov=src --cov-report=html
 
-lint: ## Запустить линтеры
-	@echo "$(YELLOW)Запуск линтеров...$(NC)"
+test-cov-local: ## Запустить тесты с покрытием локально
+	@echo "$(YELLOW)Запуск тестов с покрытием локально...$(NC)"
+	uv run pytest --cov=src --cov-report=html
+
+lint: ## Запустить линтеры в Docker
+	@echo "$(YELLOW)Запуск линтеров в Docker...$(NC)"
 	$(DOCKER_COMPOSE) exec app uv run ruff check src/ tests/
 	$(DOCKER_COMPOSE) exec app uv run mypy src/
 
-format: ## Форматировать код
-	@echo "$(YELLOW)Форматирование кода...$(NC)"
+lint-local: ## Запустить линтеры локально
+	@echo "$(YELLOW)Запуск линтеров локально...$(NC)"
+	uv run ruff check src/ tests/
+	uv run mypy src/
+
+format: ## Форматировать код в Docker
+	@echo "$(YELLOW)Форматирование кода в Docker...$(NC)"
 	$(DOCKER_COMPOSE) exec app uv run ruff format src/ tests/
 
-format-check: ## Проверить форматирование кода
-	@echo "$(YELLOW)Проверка форматирования...$(NC)"
+format-local: ## Форматировать код локально
+	@echo "$(YELLOW)Форматирование кода локально...$(NC)"
+	uv run ruff format src/ tests/
+
+format-check: ## Проверить форматирование кода в Docker
+	@echo "$(YELLOW)Проверка форматирования в Docker...$(NC)"
 	$(DOCKER_COMPOSE) exec app uv run ruff format --check src/ tests/
+
+format-check-local: ## Проверить форматирование кода локально
+	@echo "$(YELLOW)Проверка форматирования локально...$(NC)"
+	uv run ruff format --check src/ tests/
 
 # =============================================================================
 # Очистка
@@ -155,7 +192,9 @@ install: ## Установить зависимости локально
 	@echo "$(YELLOW)Установка зависимостей...$(NC)"
 	uv sync
 
-check: format-check lint test ## Проверить код (форматирование, линтинг, тесты)
+check: format-check-local lint-local test-local ## Проверить код локально (форматирование, линтинг, тесты)
+
+check-docker: format-check lint test ## Проверить код в Docker (форматирование, линтинг, тесты)
 
 # =============================================================================
 # Информация
@@ -168,8 +207,19 @@ info: ## Показать информацию о проекте
 	@echo "Docker: $(shell docker --version 2>/dev/null || echo 'Не установлен')"
 	@echo "Docker Compose: $(shell docker-compose --version 2>/dev/null || echo 'Не установлен')"
 	@echo ""
-	@echo "$(YELLOW)Доступные сервисы:$(NC)"
+	@echo "$(YELLOW)🚀 Быстрый старт для локальной разработки:$(NC)"
+	@echo "  make run-local-dev    # Запустить всё (БД + Redis + приложение)"
+	@echo "  make dev              # Только БД + Redis"
+	@echo "  make run-local        # Только приложение"
+	@echo ""
+	@echo "$(YELLOW)📊 Тестирование и проверка:$(NC)"
+	@echo "  make check            # Проверить код локально"
+	@echo "  make test-local       # Тесты локально"
+	@echo "  make lint-local       # Линтеры локально"
+	@echo ""
+	@echo "$(YELLOW)🌐 Доступные сервисы:$(NC)"
 	@echo "  App: http://localhost:8000"
+	@echo "  API Docs: http://localhost:8000/api/docs"
 	@echo "  PostgreSQL: localhost:5432"
 	@echo "  Redis: localhost:6379"
 

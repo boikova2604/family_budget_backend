@@ -3,6 +3,17 @@ from datetime import timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...security.hashing import Hasher
+from ...security.security import (
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_DAYS,
+    create_access_token,
+    create_refresh_token,
+    hash_token,
+    verify_refresh_token,
+)
+from ...services.redis.rediska import redis_manager
+from ...utils.logger import get_logger
 from .dal import UserDAL
 from .schemas import (
     ChangePassword,
@@ -16,17 +27,6 @@ from .schemas import (
     TokenResponse,
     VerifyEmail,
 )
-from ...security.hashing import Hasher
-from ...security.security import (
-    ACCESS_TOKEN_EXPIRE_MINUTES,
-    REFRESH_TOKEN_EXPIRE_DAYS,
-    create_access_token,
-    create_refresh_token,
-    hash_token,
-    verify_refresh_token,
-)
-from ...services.redis.rediska import redis_manager
-from ...utils.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -117,23 +117,25 @@ async def _sign_in(body: SingIn, session: AsyncSession) -> TokenResponse:
     )
 
 
-async def _refresh_token(body: RefreshTokenRequest, session: AsyncSession) -> TokenResponse:
+async def _refresh_token(
+    body: RefreshTokenRequest, session: AsyncSession
+) -> TokenResponse:
     """Refresh access token using refresh token.
-    
+
     Args:
         body: Request body with refresh token
         session: Database session
-        
+
     Returns:
         TokenResponse with new access and refresh tokens
-        
+
     Raises:
         HTTPException: If refresh token is invalid or user not found
     """
     # Проверяем refresh token
     token_data = await verify_refresh_token(body.refresh_token)
     user_id = token_data["username"]
-    
+
     # Проверяем, что пользователь существует
     user_dal = UserDAL(session=session)
     user = await user_dal.get_user_by_id(user_id=user_id)
@@ -141,7 +143,7 @@ async def _refresh_token(body: RefreshTokenRequest, session: AsyncSession) -> To
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found."
         )
-    
+
     # Создаём новые access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
@@ -151,7 +153,7 @@ async def _refresh_token(body: RefreshTokenRequest, session: AsyncSession) -> To
         data={"sub": str(user.id)},
         expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
     )
-    
+
     # Сохраняем новые хеши токенов в Redis (старые будут перезаписаны)
     await redis_manager.aset_tokens_pipelined(
         username=str(user.id),
@@ -160,9 +162,9 @@ async def _refresh_token(body: RefreshTokenRequest, session: AsyncSession) -> To
         refresh_token_hash=hash_token(refresh_token),
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
     )
-    
+
     logger.info(f"Tokens refreshed for user {user.id}")
-    
+
     return TokenResponse(
         access_token=access_token, refresh_token=refresh_token, token_type="bearer"
     )

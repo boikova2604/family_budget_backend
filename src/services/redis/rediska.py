@@ -1,5 +1,5 @@
-from typing import List, Dict, Union
 from redis.asyncio import Redis
+
 from src import config
 
 # Redis connection for text data
@@ -9,7 +9,6 @@ r_binary: Redis = Redis(decode_responses=False, **config.redis.dict())
 
 
 class RedisController:
-
     @classmethod
     async def set_session(cls, token: str, session_id: str, ex: int = 5400) -> str:
         await r.set(session_id, token, ex=ex)
@@ -24,15 +23,15 @@ class RedisController:
         await r.delete(session_id)
 
     @classmethod
-    async def get_all_values(cls) -> Union[Dict, None]:
+    async def get_all_values(cls) -> dict | None:
         keys = await cls._get_all_keys()
         if len(keys) == 0:
             return
         values = await r.mget(*await cls._get_all_keys())
-        return dict(zip(keys, values))
+        return dict(zip(keys, values, strict=False))
 
     @classmethod
-    async def _get_all_keys(cls) -> List[str]:
+    async def _get_all_keys(cls) -> list[str]:
         return await r.keys("*")
 
     @classmethod
@@ -41,7 +40,9 @@ class RedisController:
         return await r_binary.get(key)
 
     @classmethod
-    async def aset(cls, key: str, value: bytes | str, expire: int | None = None) -> bool:
+    async def aset(
+        cls, key: str, value: bytes | str, expire: int | None = None
+    ) -> bool:
         """Set a value in Redis with optional expiration."""
         if isinstance(value, str):
             value = value.encode()
@@ -68,8 +69,12 @@ class RedisController:
     ) -> bool:
         """Store both access and refresh token hashes using Redis pipeline."""
         async with r_binary.pipeline() as pipe:
-            await pipe.setex(f"user:{username}:token_hash", access_ttl, access_token_hash)
-            await pipe.setex(f"refresh_token:{username}", refresh_ttl, refresh_token_hash)
+            await pipe.setex(
+                f"user:{username}:token_hash", access_ttl, access_token_hash
+            )
+            await pipe.setex(
+                f"refresh_token:{username}", refresh_ttl, refresh_token_hash
+            )
             await pipe.execute()
         return True
 

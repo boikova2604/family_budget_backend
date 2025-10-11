@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr
+
 from pydantic_config import default_config
 
 

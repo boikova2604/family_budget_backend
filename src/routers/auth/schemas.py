@@ -45,6 +45,12 @@ class VerifyEmail(BaseModel):
     model_config = default_config
 
 
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+    model_config = default_config
+
+
 # Response schemas
 class SingUpResponse(BaseModel):
     email: EmailStr

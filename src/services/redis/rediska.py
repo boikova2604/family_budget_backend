@@ -6,6 +6,7 @@ from typing import Any
 
 import redis
 
+from src.config import redis_cfg
 from utils.logger import get_logger
 
 # Инициализируем логгер
@@ -37,10 +38,10 @@ def redis_retry(max_retries=3, delay=1):
 class RedisManager:
     def __init__(self):
         self.redis_client = redis.Redis(
-            host=os.getenv("REDIS_HOST", "localhost"),
-            port=int(os.getenv("REDIS_PORT", 6379)),
-            db=int(os.getenv("REDIS_DB", 0)),
-            password=os.getenv("REDIS_PASSWORD", ""),
+            host=redis_cfg.host,
+            port=int(redis_cfg.port),
+            db=int(redis_cfg.db),
+            password=redis_cfg.password,
             decode_responses=True,
         )
 

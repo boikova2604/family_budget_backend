@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from config import cors_cfg
-from routers import Router
-from utils.logger import get_logger
-from utils.orjson import ORJSONResponse
+from ..config import cors_cfg
+from ..routers import Router
+from ..utils.logger import get_logger
+from ..utils.orjson import ORJSONResponse
 
 logger = get_logger(__name__)
 
@@ -22,7 +22,7 @@ class App:
         # CORS with credentials for SPA
         self._app.add_middleware(
             CORSMiddleware,
-            allow_origins="*",
+            allow_origins=cors_cfg.allow_origins,
             allow_credentials=True,
             allow_methods=list(cors_cfg.allow_methods),
             allow_headers=list(cors_cfg.allow_headers),
@@ -32,7 +32,7 @@ class App:
     def _register_routers(self) -> None:
         for router, prefix, tags in Router.routers:
             # Apply global '/api' base path
-            self._app.include_router(router=router, prefix=prefix, tags=tags)
+            self._app.include_router(router=router, prefix=f"/api{prefix}", tags=tags)
 
     @property
     def app(self) -> FastAPI:

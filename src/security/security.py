@@ -8,13 +8,13 @@ from fastapi import HTTPException, status
 from jwt import PyJWTError
 from passlib.context import CryptContext
 
-from ..config import jwt_cfg
-from ..services.redis.rediska import redis_manager
-from ..utils.logger import get_logger
+from config import jwt_cfg
+from services.redis.rediska import redis_manager
+from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-ACCESS_TOKEN_EXPIRE_MINUTES = jwt_cfg.jwt_exp
+ACCESS_TOKEN_EXPIRE_SECONDS = jwt_cfg.jwt_exp
 REFRESH_TOKEN_EXPIRE_DAYS = 30  # Default 30 days for refresh tokens
 # TODO: Switch to timezone-aware timestamps (datetime.now(datetime.UTC)) and avoid utcnow()
 
@@ -26,7 +26,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     if expires_delta:
         expire = datetime.now(UTC) + expires_delta
     else:
-        expire = datetime.now(UTC) + timedelta(minutes=15)
+        expire = datetime.now(UTC) + timedelta(seconds=ACCESS_TOKEN_EXPIRE_SECONDS)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(
         to_encode, jwt_cfg.jwt_secret, algorithm=jwt_cfg.jwt_algorithm

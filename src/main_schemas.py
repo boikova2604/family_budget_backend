@@ -10,3 +10,5 @@ class User(BaseModel):
     email: str
     name: str | None = None
     second_name: str | None = None
+    phone_number: str | None = None
+    is_verify: bool = False

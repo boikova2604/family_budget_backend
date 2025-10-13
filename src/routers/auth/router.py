@@ -200,6 +200,8 @@ async def me(session: DbSession, request: Request) -> dict:
         "email": user.email,
         "name": user.name,
         "second_name": user.second_name,
+        "phone_number": user.phone_number,
+        "is_verify": user.is_verify,
     }
 
 

@@ -8,8 +8,8 @@ from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from ..database.core import engine
-from ..utils.logger import get_logger
+from database.core import engine
+from utils.logger import get_logger
 
 logger = get_logger(__name__)
 

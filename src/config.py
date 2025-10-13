@@ -49,6 +49,55 @@ class RedisConfig:
         }
 
 
+# CORS configuration
+@dataclass
+class CORSConfig:
+    """CORS configuration."""
+
+    # Single origin commonly used by SPA frontend
+    frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+    # Optional comma-separated list of extra origins
+    extra_origins: str = os.getenv("CORS_EXTRA_ORIGINS", "")
+
+    @property
+    def allow_origins(self) -> list[str]:
+        extras = [x.strip() for x in self.extra_origins.split(",") if x.strip()]
+        return [self.frontend_origin, *extras]
+
+    # Allowed methods/headers (fixed sensible defaults)
+    allow_methods: tuple[str, ...] = (
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS",
+    )
+    allow_headers: tuple[str, ...] = (
+        "Content-Type",
+        "X-CSRF-Token",
+        "Authorization",
+    )
+
+
+# Cookie configuration
+@dataclass
+class CookieConfig:
+    """Cookie attributes for access/refresh tokens."""
+
+    secure: bool = os.getenv("COOKIE_SECURE", "true").lower() == "true"
+    domain: str | None = os.getenv("COOKIE_DOMAIN") or None
+
+    access_cookie_name: str = os.getenv("ACCESS_COOKIE_NAME", "access_token")
+    refresh_cookie_name: str = os.getenv("REFRESH_COOKIE_NAME", "refresh_token")
+
+    access_path: str = os.getenv("ACCESS_COOKIE_PATH", "/api")
+    refresh_path: str = os.getenv("REFRESH_COOKIE_PATH", "/api/auth")
+
+    samesite_access: str = os.getenv("ACCESS_COOKIE_SAMESITE", "lax")
+    samesite_refresh: str = os.getenv("REFRESH_COOKIE_SAMESITE", "strict")
+
+
 # Create instances
 postgres_cfg = PostgresConfig()
 jwt_cfg = JWTConfig()
@@ -56,3 +105,7 @@ redis_cfg = RedisConfig()
 
 # Alias for compatibility with rediska.py
 redis = redis_cfg
+
+# Global configs
+cors_cfg = CORSConfig()
+cookie_cfg = CookieConfig()

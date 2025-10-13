@@ -7,9 +7,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.routers.auth.dal import UserDAL
-from src.routers.auth.models import User
-from src.routers.auth.schemas import SingIn, SingUp
+from routers.auth.dal import UserDAL
+from routers.auth.models import User
+from routers.auth.schemas import SingIn, SingUp
 
 
 @pytest.fixture

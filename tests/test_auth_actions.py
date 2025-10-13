@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException, status
 
-from src.routers.auth.actions import (
+from routers.auth.actions import (
     _change_password,
     _refresh_token,
     _reset_password,
@@ -14,7 +14,7 @@ from src.routers.auth.actions import (
     _sign_up,
     _verify_email,
 )
-from src.routers.auth.schemas import (
+from routers.auth.schemas import (
     ChangePassword,
     RefreshTokenRequest,
     ResetPasswordForm,

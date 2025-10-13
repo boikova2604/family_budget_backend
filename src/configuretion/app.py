@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from ..config import cors_cfg
-from ..routers import Router
-from ..utils.logger import get_logger
-from ..utils.orjson import ORJSONResponse
+from config import cors_cfg
+from routers import Router
+from utils.logger import get_logger
+from utils.orjson import ORJSONResponse
 
 logger = get_logger(__name__)
 
@@ -31,8 +31,8 @@ class App:
 
     def _register_routers(self) -> None:
         for router, prefix, tags in Router.routers:
-            # Apply global '/api' base path
-            self._app.include_router(router=router, prefix=f"/api{prefix}", tags=tags)
+            # Apply global '/api' base path (left to external)
+            self._app.include_router(router=router, prefix=prefix, tags=tags)
 
     @property
     def app(self) -> FastAPI:

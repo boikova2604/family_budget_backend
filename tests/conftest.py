@@ -48,6 +48,8 @@ def sample_user():
         password="hashed_password",
         name="Test",
         second_name="User",
+        phone_number="+10000000000",
+        is_verify=False,
     )
 
 

@@ -1,7 +1,7 @@
 import uuid
 from uuid import UUID
 
-from sqlalchemy import String, types
+from sqlalchemy import Boolean, String, types
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database.base import Base
@@ -15,3 +15,5 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(200), nullable=False)
     name: Mapped[str | None] = mapped_column(String(32), nullable=True)
     second_name: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    is_verify: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

@@ -3,17 +3,17 @@ from datetime import timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ...security.hashing import Hasher
-from ...security.security import (
-    ACCESS_TOKEN_EXPIRE_MINUTES,
+from security.hashing import Hasher
+from security.security import (
+    ACCESS_TOKEN_EXPIRE_SECONDS,
     REFRESH_TOKEN_EXPIRE_DAYS,
     create_access_token,
     create_refresh_token,
     hash_token,
     verify_refresh_token,
 )
-from ...services.redis.rediska import redis_manager
-from ...utils.logger import get_logger
+from services.redis.rediska import redis_manager
+from utils.logger import get_logger
 from .dal import UserDAL
 from .schemas import (
     ChangePassword,
@@ -55,7 +55,7 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
     # Создаём access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        expires_delta=timedelta(seconds=ACCESS_TOKEN_EXPIRE_SECONDS),
     )
     refresh_token = create_refresh_token(
         data={"sub": str(user.id)},
@@ -66,7 +66,7 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
     await redis_manager.aset_tokens_pipelined(
         username=str(user.id),
         access_token_hash=hash_token(access_token),
-        access_ttl=int(ACCESS_TOKEN_EXPIRE_MINUTES * 60),
+        access_ttl=int(ACCESS_TOKEN_EXPIRE_SECONDS),
         refresh_token_hash=hash_token(refresh_token),
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
     )
@@ -96,7 +96,7 @@ async def _sign_in(body: SingIn, session: AsyncSession) -> TokenResponse:
     # Создаём access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        expires_delta=timedelta(seconds=ACCESS_TOKEN_EXPIRE_SECONDS),
     )
     refresh_token = create_refresh_token(
         data={"sub": str(user.id)},
@@ -107,7 +107,7 @@ async def _sign_in(body: SingIn, session: AsyncSession) -> TokenResponse:
     await redis_manager.aset_tokens_pipelined(
         username=str(user.id),
         access_token_hash=hash_token(access_token),
-        access_ttl=int(ACCESS_TOKEN_EXPIRE_MINUTES * 60),
+        access_ttl=int(ACCESS_TOKEN_EXPIRE_SECONDS),
         refresh_token_hash=hash_token(refresh_token),
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
     )
@@ -147,7 +147,7 @@ async def _refresh_token(
     # Создаём новые access и refresh токены
     access_token = create_access_token(
         data={"sub": str(user.id)},
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        expires_delta=timedelta(seconds=ACCESS_TOKEN_EXPIRE_SECONDS),
     )
     refresh_token = create_refresh_token(
         data={"sub": str(user.id)},
@@ -158,7 +158,7 @@ async def _refresh_token(
     await redis_manager.aset_tokens_pipelined(
         username=str(user.id),
         access_token_hash=hash_token(access_token),
-        access_ttl=int(ACCESS_TOKEN_EXPIRE_MINUTES * 60),
+        access_ttl=int(ACCESS_TOKEN_EXPIRE_SECONDS),
         refresh_token_hash=hash_token(refresh_token),
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
     )

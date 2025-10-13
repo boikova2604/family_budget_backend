@@ -101,7 +101,7 @@ async def login(
     await rate_limit(f"rl:login:{body.email}", limit=10, window_seconds=60)
     tokens = await _sign_in(body, session)
     set_access_cookie(
-        response, tokens.access_token, max_age=int(ACCESS_TOKEN_EXPIRE_MINUTES)
+        response, tokens.access_token, max_age=int(ACCESS_TOKEN_EXPIRE_SECONDS)
     )
     set_refresh_cookie(
         response,
@@ -146,7 +146,7 @@ async def refresh(session: DbSession, request: Request, response: Response) -> d
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
     )
 
-    set_access_cookie(response, access_token, max_age=int(ACCESS_TOKEN_EXPIRE_MINUTES))
+    set_access_cookie(response, access_token, max_age=int(ACCESS_TOKEN_EXPIRE_SECONDS))
     set_refresh_cookie(
         response, refresh_token, max_age=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60)
     )

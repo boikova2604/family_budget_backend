@@ -2,8 +2,8 @@ from sqlalchemy import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from starlette.requests import Request
 
-from src.config import PostgresCfg
-from src.database.logging import SessionTracker
+from config import postgres_cfg
+from database.logging import SessionTracker
 
 
 def create_db_engine(connection_string: str) -> AsyncEngine:
@@ -17,24 +17,24 @@ def create_db_engine(connection_string: str) -> AsyncEngine:
     # Use existing configuration values with fallbacks
     timeout_kwargs = {
         # Connection timeout - how long to wait for a connection from the pool
-        "pool_timeout": PostgresCfg().database_engine_pool_timeout,
+        "pool_timeout": postgres_cfg.database_engine_pool_timeout,
         # Recycle connections after this many seconds
-        "pool_recycle": PostgresCfg().database_engine_pool_recycle,
+        "pool_recycle": postgres_cfg.database_engine_pool_recycle,
         # Maximum number of connections to keep in the pool
-        "pool_size": PostgresCfg().database_engine_pool_size,
+        "pool_size": postgres_cfg.database_engine_pool_size,
         # Maximum overflow connections allowed beyond pool_size
-        "max_overflow": PostgresCfg().database_engine_max_overflow,
+        "max_overflow": postgres_cfg.database_engine_max_overflow,
         # Connection pre-ping to verify connection is still alive
-        "pool_pre_ping": PostgresCfg().database_engine_pool_ping,
+        "pool_pre_ping": postgres_cfg.database_engine_pool_ping,
         # Enables/Disables engine logging.
-        "echo": PostgresCfg().database_echo,
+        "echo": postgres_cfg.database_echo,
     }
     return create_async_engine(url=url, **timeout_kwargs)
 
 
 # Create the default engine with standard timeout
 engine = create_db_engine(
-    PostgresCfg().url,
+    postgres_cfg.url,
 )
 
 

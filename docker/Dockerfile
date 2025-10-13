@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7-labs
 
 # Builder stage: use official uv image bundled with Python 3.13
-FROM astral/uv:python3.13-bookworm AS builder
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS builder
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -38,33 +38,32 @@ FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH="/app/src"
 
-WORKDIR /app/src
+WORKDIR /app
 
 # Create non-root user
 RUN groupadd -g 10001 app && \
     useradd -u 10001 -g app -m -s /usr/sbin/nologin app
 
 # Copy virtualenv and application code from builder, owned by non-root user
-COPY --from=builder --link --chown=app:app /app/.venv /app/.venv
-COPY --from=builder --link --chown=app:app /app/src /app/src
+COPY --from=builder --link --chown=10001:10001 /app/.venv /app/.venv
+COPY --from=builder --link --chown=10001:10001 /app/src /app/src
 
 USER app:app
 
 EXPOSE 8001
 
-CMD ["uvicorn", "main:app", \
+CMD ["uvicorn", "src.main:app", \
      "--host", "0.0.0.0", \
      "--port", "8001", \
-     "--workers", "12", \
+     "--workers", "1", \
      "--loop", "uvloop", \
      "--http", "httptools", \
      "--timeout-keep-alive", "65", \
-     "--limit-concurrency", "10", \
+     "--limit-concurrency", "2000", \
      "--access-log", \
      "--proxy-headers", \
      "--forwarded-allow-ips", "*"]
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8001/health || exit 1

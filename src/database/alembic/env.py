@@ -14,12 +14,16 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+
 from database.base import Base
 
 # Import all your models here to register them with Base.metadata
 # We need to import them without triggering database connections
 try:
-    from src.routers.auth.models import User  # Import all your models here
+    from routers.auth.models import User  # Import all your models here
 except ImportError:
     # If there are import issues, we'll handle them gracefully
     pass

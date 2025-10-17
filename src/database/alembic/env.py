@@ -23,7 +23,9 @@ from database.base import Base
 # Import all your models here to register them with Base.metadata
 # We need to import them without triggering database connections
 try:
-    from routers.auth.models import User  # Import all your models here
+    from routers.auth.models import User
+    from routers.category.models import Category
+    from routers.transaction.models import Transaction
 except ImportError:
     # If there are import issues, we'll handle them gracefully
     pass

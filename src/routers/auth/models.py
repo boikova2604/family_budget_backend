@@ -2,7 +2,7 @@ import uuid
 from uuid import UUID
 
 from sqlalchemy import Boolean, String, types
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.base import Base
 
@@ -17,3 +17,6 @@ class User(Base):
     second_name: Mapped[str | None] = mapped_column(String(48), nullable=True)
     phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
     is_verify: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    
+    # Relationships
+    categories: Mapped[list["Category"]] = relationship("Category", back_populates="user")

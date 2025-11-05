@@ -2,9 +2,7 @@
 
 from fastapi import APIRouter, status
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from database.core import engine
 from database.dependencies import DbSession
 from utils.responses import SuccessResponse
 from utils.responses_schemas import SuccessResponseSchema
@@ -57,7 +55,7 @@ async def health_check_redis() -> SuccessResponse:
         if result is None:
             await redis_manager.aset("health_check", b"ok", expire=10)
         return SuccessResponse(message="Redis connection is healthy")
-    except Exception as e:
+    except Exception:
         raise
 
 

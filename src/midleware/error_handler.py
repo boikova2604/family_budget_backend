@@ -3,7 +3,7 @@
 import traceback
 from typing import Any
 
-from fastapi import Request, status
+from fastapi import HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -22,6 +22,9 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
             return response
+        except HTTPException:
+            # Let FastAPI handle HTTP exceptions
+            raise
         except SQLAlchemyError as e:
             logger.error(
                 f"Database error on {request.method} {request.url.path}: {e}",

@@ -7,13 +7,14 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from routers.auth.dal import UserDAL
-from routers.auth.models import User
-from routers.auth.schemas import SingIn, SingUp
+# Import all models first to ensure they're registered with SQLAlchemy
+# This must be done before importing anything that uses relationships
+from routers.category.models import Category  # noqa: F401
+from routers.transaction.models import Transaction  # noqa: F401
+from routers.auth.models import User  # noqa: F401
 
-# Import all models to ensure they're registered with SQLAlchemy
-from routers.category.models import Category
-from routers.transaction.models import Transaction
+from routers.auth.dal import UserDAL
+from routers.auth.schemas import SingIn, SingUp
 
 
 @pytest.fixture
@@ -46,15 +47,16 @@ def user_dal(mock_session):
 @pytest.fixture
 def sample_user():
     """Sample user data for testing."""
-    return User(
-        id=uuid4(),
-        email="test@example.com",
-        password="hashed_password",
-        name="Test",
-        second_name="User",
-        phone_number="+10000000000",
-        is_verify=False,
-    )
+    # Create user instance without triggering relationships
+    user = User.__new__(User)
+    user.id = uuid4()
+    user.email = "test@example.com"
+    user.password = "hashed_password"
+    user.name = "Test"
+    user.second_name = "User"
+    user.phone_number = "+10000000000"
+    user.is_verify = False
+    return user
 
 
 @pytest.fixture

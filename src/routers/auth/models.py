@@ -23,6 +23,6 @@ class User(Base):
     
     # Relationships
     categories: Mapped[list["Category"]] = relationship(
-        "Category", back_populates="user"
+        "Category", back_populates="user", lazy="select"
     )
     

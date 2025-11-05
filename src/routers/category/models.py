@@ -24,8 +24,8 @@ class Category(Base):
     
     # Relationships
     user: Mapped["User"] = relationship(
-        "User", back_populates="categories"
+        "User", back_populates="categories", lazy="select"
     )
     transactions: Mapped[list["Transaction"]] = relationship(
-        "Transaction", back_populates="category"
+        "Transaction", back_populates="category", lazy="select"
     )

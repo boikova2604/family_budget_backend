@@ -31,6 +31,6 @@ class Transaction(Base):
     
     # Relationships
     category: Mapped["Category"] = relationship(
-        "Category", back_populates="transactions"
+        "Category", back_populates="transactions", lazy="select"
     )
-    user: Mapped["User"] = relationship("User")
+    user: Mapped["User"] = relationship("User", lazy="select")

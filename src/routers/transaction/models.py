@@ -23,12 +23,14 @@ class Transaction(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     category_id: Mapped[UUID] = mapped_column(
-        ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("budget.categories.id", ondelete="CASCADE"), nullable=False
     )
     user_id: Mapped[UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("budget.users.id", ondelete="CASCADE"), nullable=False
     )
     
     # Relationships
-    category: Mapped["Category"] = relationship("Category", back_populates="transactions")
+    category: Mapped["Category"] = relationship(
+        "Category", back_populates="transactions"
+    )
     user: Mapped["User"] = relationship("User")

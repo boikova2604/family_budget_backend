@@ -1,13 +1,9 @@
-import re
-from typing import Any
-
-from sqlalchemy import inspect, make_url
+from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
-from sqlalchemy.orm import declarative_base, declared_attr
 from starlette.requests import Request
 
-from ..config import postgres_cfg
-from .logging import SessionTracker
+from config import postgres_cfg
+from database.logging import SessionTracker
 
 
 def create_db_engine(connection_string: str) -> AsyncEngine:
@@ -37,75 +33,16 @@ def create_db_engine(connection_string: str) -> AsyncEngine:
 
 
 # Create the default engine with standard timeout
-engine = create_db_engine(postgres_cfg.url)
-
-
-def resolve_table_name(name: str) -> str:
-    """Resolves table names to their mapped names."""
-    names = re.split("(?=[A-Z])", name)
-    return "_".join([x.lower() for x in names if x])
-
-
-class CustomBase:
-    __repr_attrs__: list[str] = []
-    __repr_max_length__ = 15
-
-    @declared_attr
-    def __tablename__(cls):
-        return resolve_table_name(cls.__name__)
-
-    def dict(self) -> dict[str, Any]:
-        """Returns a dict representation of a model."""
-        return {c.name: getattr(self, c.name) for c in self.__table__.columns}
-
-    @property
-    def _id_str(self) -> str:
-        ids = inspect(self).identity
-        if ids is None:
-            return "None"
-        return (
-            "-".join([str(x) for x in ids])
-            if len(ids) > 1
-            else str(ids[0])
-        )
-
-    @property
-    def _repr_attrs_str(self) -> str:
-        max_length = self.__repr_max_length__
-
-        values = []
-        single = len(self.__repr_attrs__) == 1
-        for key in self.__repr_attrs__:
-            if not hasattr(self, key):
-                raise KeyError(
-                    f"{self.__class__} has incorrect attribute '{key}' in __repr__attrs__"
-                )
-            value = getattr(self, key)
-            wrap_in_quote = isinstance(value, str)
-
-            value = str(value)
-            if len(value) > max_length:
-                value = value[:max_length] + "..."
-
-            if wrap_in_quote:
-                value = f"'{value}'"
-            values.append(value if single else f"{key}:{value}")
-
-        return " ".join(values)
-
-    def __repr__(self) -> str:
-        id_str = f"#{self._id_str}" if self._id_str else ""
-        return f"<{self.__class__.__name__} {id_str} {self._repr_attrs_str if self._repr_attrs_str else ''}>"
-
-
-Base = declarative_base(cls=CustomBase)
+engine = create_db_engine(
+    postgres_cfg.url,
+)
 
 
 def get_db(request: Request) -> AsyncSession:
     """Get database session from request state."""
     session = request.state.db
-    if not hasattr(session, "_dispatch_session_id"):
+    if not hasattr(session, "_users_microservice_session_id"):
         session._dispatch_session_id = SessionTracker.track_session(
             session, context="fastapi_request"
         )
-    return session  # type: ignore[return-value]
+    return session

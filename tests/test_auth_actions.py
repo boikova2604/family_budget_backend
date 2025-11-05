@@ -5,16 +5,18 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException, status
 
-from src.routers.auth.actions import (
+from routers.auth.actions import (
     _change_password,
+    _refresh_token,
     _reset_password,
     _reset_password_request,
     _sign_in,
     _sign_up,
     _verify_email,
 )
-from src.routers.auth.schemas import (
+from routers.auth.schemas import (
     ChangePassword,
+    RefreshTokenRequest,
     ResetPasswordForm,
     ResetPasswordRequest,
     VerifyEmail,
@@ -396,3 +398,88 @@ class TestResetPasswordAction:
 
             assert exc_info.value.status_code == status.HTTP_403_FORBIDDEN
             assert "Password is empty" in str(exc_info.value.detail)
+
+
+class TestRefreshTokenAction:
+    """Test cases for _refresh_token action."""
+
+    @pytest.mark.asyncio
+    async def test_refresh_token_success(self, mock_session, sample_user):
+        """Test successful token refresh."""
+        # Arrange
+        refresh_token = "valid_refresh_token"
+        body = RefreshTokenRequest(refresh_token=refresh_token)
+        user_dal = AsyncMock()
+        user_dal.get_user_by_id.return_value = sample_user
+
+        with (
+            patch(
+                "src.routers.auth.actions.verify_refresh_token",
+                return_value={"username": str(sample_user.id), "jti": "token_id"},
+            ),
+            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
+            patch(
+                "src.routers.auth.actions.create_access_token",
+                return_value="new_access_token",
+            ),
+            patch(
+                "src.routers.auth.actions.create_refresh_token",
+                return_value="new_refresh_token",
+            ),
+            patch("src.routers.auth.actions.redis_manager") as mock_redis,
+        ):
+            mock_redis.aset_tokens_pipelined = AsyncMock()
+
+            # Act
+            result = await _refresh_token(body, mock_session)
+
+            # Assert
+            assert result.access_token == "new_access_token"
+            assert result.refresh_token == "new_refresh_token"
+            assert result.token_type == "bearer"
+            user_dal.get_user_by_id.assert_called_once()
+            mock_redis.aset_tokens_pipelined.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_refresh_token_invalid_token(self, mock_session):
+        """Test token refresh with invalid refresh token."""
+        # Arrange
+        refresh_token = "invalid_refresh_token"
+        body = RefreshTokenRequest(refresh_token=refresh_token)
+
+        with patch(
+            "src.routers.auth.actions.verify_refresh_token",
+            side_effect=HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            ),
+        ):
+            # Act & Assert
+            with pytest.raises(HTTPException) as exc_info:
+                await _refresh_token(body, mock_session)
+
+            assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
+            assert "Invalid refresh token" in str(exc_info.value.detail)
+
+    @pytest.mark.asyncio
+    async def test_refresh_token_user_not_found(self, mock_session):
+        """Test token refresh when user not found."""
+        # Arrange
+        refresh_token = "valid_refresh_token"
+        body = RefreshTokenRequest(refresh_token=refresh_token)
+        user_dal = AsyncMock()
+        user_dal.get_user_by_id.return_value = None
+
+        with (
+            patch(
+                "src.routers.auth.actions.verify_refresh_token",
+                return_value={"username": "user_id_123", "jti": "token_id"},
+            ),
+            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
+        ):
+            # Act & Assert
+            with pytest.raises(HTTPException) as exc_info:
+                await _refresh_token(body, mock_session)
+
+            assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
+            assert "User not found" in str(exc_info.value.detail)

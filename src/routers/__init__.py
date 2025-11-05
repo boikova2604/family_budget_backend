@@ -1,10 +1,17 @@
 from dataclasses import dataclass
 
-from .auth.router import router as auth_router
+from routers.auth.router import router as auth_router
+from routers.category.routers import router as category_router
+from routers.health.router import router as health_router
+from routers.transaction.router import router as transaction_router
 
 
 @dataclass(frozen=True)
 class Router:
     routers = [
+        # App applies global '/api' prefix; keep local prefixes without '/api'
+        (health_router, "", ["health"]),
         (auth_router, "/auth", ["auth"]),
+        (category_router, "/category", ["category"]),
+        (transaction_router, "/transaction", ["transaction"]),
     ]

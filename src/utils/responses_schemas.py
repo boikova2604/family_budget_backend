@@ -74,3 +74,15 @@ class InternalError(ErrorBase):
             "example": {"detail": "Internal server error", "error_type": "server_error"}
         }
     )
+
+
+class SuccessResponse(BaseModel):
+    """Success response model."""
+
+    message: str
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {"message": "Operation completed successfully"}
+        }
+    )

@@ -94,3 +94,46 @@ make shell
 - `docker/` - Docker конфигурация
 - `pyproject.toml` - конфигурация проекта и зависимости
 - `.venv/` - виртуальное окружение (не добавляется в git)
+
+## Auth cookies and endpoints (SPA-ready)
+
+- Базовый префикс API: `/api`
+- Cookies HttpOnly:
+  - `access_token`: Path=`/api`, SameSite=Lax, Secure
+  - `refresh_token`: Path=`/api/auth`, SameSite=Strict, Secure
+- Контракты:
+  - `POST /api/auth/login` — принимает `{ email, password }`, устанавливает cookies, возвращает `{ ok: true }`
+  - `POST /api/auth/refresh` — читает refresh cookie, ротирует, возвращает `{ ok: true }`
+  - `POST /api/auth/logout` — отзывает refresh и чистит cookies, `204`
+  - `GET /api/auth/me` — возвращает профиль пользователя по access cookie
+
+### Настройка окружения
+
+Переменные окружения (по умолчанию подходят для локальной разработки):
+
+```
+JWT_SECRET=dev-secret
+JWT_ALG=HS256
+ACCESS_TTL_SECONDS=900
+FRONTEND_ORIGIN=http://localhost:5173
+COOKIE_SECURE=false  # true для HTTPS
+```
+
+### Тестирование локально (curl)
+
+```bash
+# Login (создаёт cookies)
+curl -i -X POST http://localhost:8000/api/auth/login \
+  -H 'Content-Type: application/json' \
+  --data '{"email":"user@example.com","password":"pass"}' \
+  -c cookies.txt -b cookies.txt
+
+# Me (использует access cookie)
+curl -i http://localhost:8000/api/auth/me -b cookies.txt -c cookies.txt
+
+# Refresh (ротирует refresh, выдаёт новые cookies)
+curl -i -X POST http://localhost:8000/api/auth/refresh -b cookies.txt -c cookies.txt
+
+# Logout (удаляет cookies)
+curl -i -X POST http://localhost:8000/api/auth/logout -b cookies.txt -c cookies.txt
+```

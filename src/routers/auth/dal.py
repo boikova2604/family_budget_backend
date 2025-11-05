@@ -19,6 +19,8 @@ class UserDAL:
         password: str,
         name: str | None = None,
         second_name: str | None = None,
+        phone_number: str | None = None,
+        is_verify: bool = False,
     ) -> User:
         """Create a new user.
 
@@ -29,6 +31,8 @@ class UserDAL:
             password=password,
             name=name,
             second_name=second_name,
+            phone_number=phone_number,
+            is_verify=is_verify,
         )
         self.session.add(user)
         await self.session.flush()

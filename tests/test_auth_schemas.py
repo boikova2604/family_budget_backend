@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.routers.auth.schemas import (
+from routers.auth.schemas import (
     ChangePassword,
     MessageResponse,
     ResetPasswordForm,

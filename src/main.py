@@ -1,5 +1,5 @@
 import secrets
-from fastapi import HTTPException, Depends
+from fastapi import Depends, HTTPException, status
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPBasicCredentials, HTTPBasic

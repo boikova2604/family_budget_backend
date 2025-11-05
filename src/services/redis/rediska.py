@@ -1,11 +1,11 @@
 from redis.asyncio import Redis
 
-from src import config
+from config import redis_cfg
 
 # Redis connection for text data
-r: Redis = Redis(decode_responses=True, **config.redis.dict())
+r: Redis = Redis(decode_responses=True, **redis_cfg.dict())
 # Redis connection for binary data (tokens)
-r_binary: Redis = Redis(decode_responses=False, **config.redis.dict())
+r_binary: Redis = Redis(decode_responses=False, **redis_cfg.dict())
 
 
 class RedisController:

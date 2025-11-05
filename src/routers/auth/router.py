@@ -1,6 +1,7 @@
 from uuid import UUID as _UUID
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Request, status
+from fastapi.responses import Response
 
 from config import cookie_cfg
 from database.dependencies import DbSession

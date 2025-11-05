@@ -2,9 +2,9 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 
-from .config import cookie_cfg
-from .main_schemas import User
-from .security.security import verify_token
+from config import cookie_cfg
+from main_schemas import User
+from security.security import verify_token
 
 
 async def get_current_user(request: Request) -> str:

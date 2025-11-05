@@ -40,7 +40,9 @@ class TransactionFilter(BaseModel):
     end_date: datetime | None = Field(None, description="End date for filtering")
     min_amount: Decimal | None = Field(None, ge=0, description="Minimum amount")
     max_amount: Decimal | None = Field(None, ge=0, description="Maximum amount")
-    limit: int = Field(100, ge=1, le=1000, description="Maximum number of results")
+    limit: int = Field(
+        default=100, ge=1, le=1000, description="Maximum number of results"
+    )
     offset: int = Field(0, ge=0, description="Offset for pagination")
 
     model_config = default_config()

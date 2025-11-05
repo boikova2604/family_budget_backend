@@ -63,6 +63,27 @@ class CategoryDAL:
         )
         return result.scalar_one_or_none()
 
+    async def get_category_by_name(
+        self, name: str, user_id: UUID, category_type: CategoryType | None = None
+    ) -> Category | None:
+        """Get category by name for a user, optionally filtered by type.
+
+        Args:
+            name: Category name
+            user_id: User ID
+            category_type: Optional category type filter
+
+        Returns:
+            Category if found, None otherwise
+        """
+        query = select(Category).where(
+            Category.name == name, Category.user_id == user_id
+        )
+        if category_type:
+            query = query.where(Category.category_type == category_type)
+        result = await self.session.execute(query)
+        return result.scalar_one_or_none()
+
     async def get_categories_by_user(
         self, user_id: UUID, category_type: CategoryType | None = None
     ) -> list[Category]:

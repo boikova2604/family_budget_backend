@@ -6,6 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, status
 
+from config import app_cfg
 from database.dependencies import DbSession
 from dependencies import get_current_user
 from routers.transaction.actions import (
@@ -56,7 +57,12 @@ async def list_transactions(
     end_date: datetime | None = Query(None, description="End date filter"),
     min_amount: Decimal | None = Query(None, ge=0, description="Minimum amount"),
     max_amount: Decimal | None = Query(None, ge=0, description="Maximum amount"),
-    limit: int = Query(100, ge=1, le=1000, description="Maximum results"),
+    limit: int = Query(
+        app_cfg.default_page_limit,
+        ge=1,
+        le=app_cfg.max_page_limit,
+        description="Maximum results",
+    ),
     offset: int = Query(0, ge=0, description="Pagination offset"),
 ) -> TransactionListResponse:
     """Get all transactions for the current user with optional filters."""

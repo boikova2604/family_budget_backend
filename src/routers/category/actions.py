@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config import app_cfg
 from routers.auth.dal import UserDAL
 from routers.category.dal import CategoryDAL
 from routers.category.schemas import (
@@ -42,6 +43,16 @@ async def _create_category(
         )
 
     category_dal = CategoryDAL(session=session)
+    # Check if category with same name already exists for this user
+    existing_category = await category_dal.get_category_by_name(
+        name=body.name, user_id=user_id, category_type=body.category_type
+    )
+    if existing_category:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Category with name '{body.name}' already exists",
+        )
+
     category = await category_dal.create_category(
         name=body.name,
         category_type=body.category_type,

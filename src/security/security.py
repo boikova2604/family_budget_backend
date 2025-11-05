@@ -8,14 +8,14 @@ from fastapi import HTTPException, status
 from jwt import PyJWTError
 from passlib.context import CryptContext
 
-from config import jwt_cfg
+from config import app_cfg, jwt_cfg
 from services.redis.rediska import redis_manager
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 ACCESS_TOKEN_EXPIRE_SECONDS = jwt_cfg.jwt_exp
-REFRESH_TOKEN_EXPIRE_DAYS = 30  # Default 30 days for refresh tokens
+REFRESH_TOKEN_EXPIRE_DAYS = app_cfg.refresh_token_expire_days
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

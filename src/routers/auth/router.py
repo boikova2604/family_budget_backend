@@ -3,7 +3,7 @@ from uuid import UUID as _UUID
 from fastapi import APIRouter, Request, status
 from fastapi.responses import Response
 
-from config import cookie_cfg
+from config import app_cfg, cookie_cfg
 from database.dependencies import DbSession
 from security.security import (
     ACCESS_TOKEN_EXPIRE_SECONDS,
@@ -53,7 +53,11 @@ async def sign_in(
     body: SingIn, session: DbSession, request: Request, response: Response
 ) -> TokenResponse:
     # Backward-compatible sign-in returns tokens, but also set cookies
-    await rate_limit(f"rl:login:{body.email}", limit=10, window_seconds=60)
+    await rate_limit(
+        f"rl:login:{body.email}",
+        limit=app_cfg.login_rate_limit,
+        window_seconds=app_cfg.login_rate_window_seconds,
+    )
     tokens = await _sign_in(body, session)
     # ACCESS_TOKEN_EXPIRE_MINUTES is in seconds (jwt_cfg.jwt_exp), treat as seconds
     set_access_cookie(
@@ -99,7 +103,11 @@ async def login(
     body: SingIn, session: DbSession, request: Request, response: Response
 ) -> dict:
     """Cookie-based login per SPA contract: sets HttpOnly access/refresh cookies."""
-    await rate_limit(f"rl:login:{body.email}", limit=10, window_seconds=60)
+    await rate_limit(
+        f"rl:login:{body.email}",
+        limit=app_cfg.login_rate_limit,
+        window_seconds=app_cfg.login_rate_window_seconds,
+    )
     tokens = await _sign_in(body, session)
     set_access_cookie(
         response, tokens.access_token, max_age=int(ACCESS_TOKEN_EXPIRE_SECONDS)

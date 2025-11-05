@@ -98,6 +98,28 @@ class CookieConfig:
     samesite_refresh: str = os.getenv("REFRESH_COOKIE_SAMESITE", "strict")
 
 
+# Application configuration
+@dataclass
+class AppConfig:
+    """Application-wide configuration constants."""
+
+    # Pagination defaults
+    default_page_limit: int = int(os.getenv("DEFAULT_PAGE_LIMIT", "100"))
+    max_page_limit: int = int(os.getenv("MAX_PAGE_LIMIT", "1000"))
+
+    # Token expiration defaults
+    refresh_token_expire_days: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "30"))
+
+    # Rate limiting defaults
+    login_rate_limit: int = int(os.getenv("LOGIN_RATE_LIMIT", "10"))
+    login_rate_window_seconds: int = int(os.getenv("LOGIN_RATE_WINDOW", "60"))
+    refresh_rate_limit: int = int(os.getenv("REFRESH_RATE_LIMIT", "20"))
+    refresh_rate_window_seconds: int = int(os.getenv("REFRESH_RATE_WINDOW", "60"))
+
+    # Health check defaults
+    health_check_ttl: int = int(os.getenv("HEALTH_CHECK_TTL", "10"))
+
+
 # Create instances
 postgres_cfg = PostgresConfig()
 jwt_cfg = JWTConfig()
@@ -109,3 +131,4 @@ redis = redis_cfg
 # Global configs
 cors_cfg = CORSConfig()
 cookie_cfg = CookieConfig()
+app_cfg = AppConfig()

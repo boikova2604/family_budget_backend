@@ -55,7 +55,4 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
                     exc_info=True,
                 )
                 raise
-
-            finally:
-                # Закрываем сессию в любом случае
-                await session.close()
+            # Session is automatically closed by async with context manager

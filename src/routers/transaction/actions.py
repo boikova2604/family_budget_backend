@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from config import app_cfg
 from routers.auth.dal import UserDAL
 from routers.category.dal import CategoryDAL
 from routers.transaction.dal import TransactionDAL
@@ -120,7 +121,7 @@ async def _get_transactions(
             user_id=user_id
         )
         total = await transaction_dal.count_transactions_by_user(user_id=user_id)
-        limit = 100
+        limit = app_cfg.default_page_limit
         offset = 0
 
     return TransactionListResponse(

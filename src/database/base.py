@@ -12,6 +12,9 @@ def resolve_table_name(name):
 class CustomBase:
     __repr_attrs__ = []
     __repr_max_length__ = 15
+    
+    # Set schema for all tables
+    __table_args__ = {"schema": "budget", "extend_existing": True}
 
     @declared_attr
     def __tablename__(cls):

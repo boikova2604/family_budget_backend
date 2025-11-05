@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from config import cors_cfg
+from config import cors_cfg, jwt_cfg
 from midleware.error_handler import ErrorHandlerMiddleware
 from midleware.session_db import DBSessionMiddleware
 from routers import Router
@@ -11,8 +11,23 @@ from utils.orjson import ORJSONResponse
 logger = get_logger(__name__)
 
 
+def _validate_configuration() -> None:
+    """Validate application configuration on startup."""
+    # Check JWT secret
+    if jwt_cfg.jwt_secret == "your-secret-key":
+        logger.warning(
+            "JWT_SECRET is using default value! This is insecure for production."
+        )
+    if len(jwt_cfg.jwt_secret) < 32:
+        logger.warning(
+            "JWT_SECRET is too short. Consider using a longer secret (at least 32 characters)."
+        )
+
+
 class App:
     def __init__(self) -> None:
+        # Validate configuration
+        _validate_configuration()
         self._app = FastAPI(
             title="Family Budget API",
             description="Family Budget API",

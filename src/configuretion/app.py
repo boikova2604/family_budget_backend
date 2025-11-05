@@ -54,8 +54,9 @@ class App:
 
     def _register_routers(self) -> None:
         for router, prefix, tags in Router.routers:
-            # Apply global '/api' base path (left to external)
-            self._app.include_router(router=router, prefix=prefix, tags=tags)
+            # Apply global '/api' base path
+            full_prefix = f"/api{prefix}" if prefix else "/api"
+            self._app.include_router(router=router, prefix=full_prefix, tags=tags)
 
     @property
     def app(self) -> FastAPI:

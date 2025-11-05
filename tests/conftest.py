@@ -11,6 +11,10 @@ from routers.auth.dal import UserDAL
 from routers.auth.models import User
 from routers.auth.schemas import SingIn, SingUp
 
+# Import all models to ensure they're registered with SQLAlchemy
+from routers.category.models import Category
+from routers.transaction.models import Transaction
+
 
 @pytest.fixture
 def event_loop():

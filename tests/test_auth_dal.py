@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from src.routers.auth.models import User
+from routers.auth.models import User
 
 
 class TestUserDAL:

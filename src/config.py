@@ -55,7 +55,7 @@ class CORSConfig:
     """CORS configuration."""
 
     # Single origin commonly used by SPA frontend
-    frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+    frontend_origin: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:8080")
     # Optional comma-separated list of extra origins
     extra_origins: str = os.getenv("CORS_EXTRA_ORIGINS", "")
 

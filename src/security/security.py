@@ -16,7 +16,6 @@ logger = get_logger(__name__)
 
 ACCESS_TOKEN_EXPIRE_SECONDS = jwt_cfg.jwt_exp
 REFRESH_TOKEN_EXPIRE_DAYS = 30  # Default 30 days for refresh tokens
-# TODO: Switch to timezone-aware timestamps (datetime.now(datetime.UTC)) and avoid utcnow()
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

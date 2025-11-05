@@ -5,6 +5,7 @@ Database session middleware для автоматического управле
 from typing import Any
 
 from fastapi import Request
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -26,6 +27,10 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: Any) -> Any:
         """Обработка запроса с управлением сессией БД"""
         async with AsyncSession(engine) as session:
+            # Set search_path to budget schema for this session
+            # This is a session-level setting, no commit needed
+            await session.execute(text("SET search_path TO budget, public"))
+            
             # Добавляем сессию в state запроса для доступа в handlers
             request.state.db = session
 

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import cors_cfg
+from midleware.error_handler import ErrorHandlerMiddleware
 from midleware.session_db import DBSessionMiddleware
 from routers import Router
 from utils.logger import get_logger
@@ -20,7 +21,10 @@ class App:
             openapi_url="/api/openapi.json",
             default_response_class=ORJSONResponse,
         )
-        # Database session middleware - must be first to ensure DB session is available
+        # Error handler middleware - must be first to catch all errors
+        self._app.add_middleware(ErrorHandlerMiddleware)
+        
+        # Database session middleware - must be after error handler
         self._app.add_middleware(DBSessionMiddleware)
         
         # CORS with credentials for SPA

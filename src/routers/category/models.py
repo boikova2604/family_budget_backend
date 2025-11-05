@@ -19,9 +19,13 @@ class Category(Base):
         ENUM(CategoryType), nullable=False
     )
     user_id: Mapped[UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("budget.users.id", ondelete="CASCADE"), nullable=False
     )
     
     # Relationships
-    user: Mapped["User"] = relationship("User", back_populates="categories")
-    transactions: Mapped[list["Transaction"]] = relationship("Transaction", back_populates="category")
+    user: Mapped["User"] = relationship(
+        "User", back_populates="categories"
+    )
+    transactions: Mapped[list["Transaction"]] = relationship(
+        "Transaction", back_populates="category"
+    )

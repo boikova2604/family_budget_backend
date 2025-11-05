@@ -1,3 +1,4 @@
+import os
 import secrets
 from fastapi import Depends, HTTPException, status
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -8,12 +9,16 @@ from utils.responses import api_responses
 
 app = App().app
 
+# Get credentials from environment variables
+DOCS_USERNAME = os.getenv("DOCS_USERNAME", "admin")
+DOCS_PASSWORD = os.getenv("DOCS_PASSWORD", "admin")
+
 
 def get_current_username(
     credentials: HTTPBasicCredentials = Depends(HTTPBasic()),
 ) -> str:
-    correct_username = secrets.compare_digest(credentials.username, "123")
-    correct_password = secrets.compare_digest(credentials.password, "123")
+    correct_username = secrets.compare_digest(credentials.username, DOCS_USERNAME)
+    correct_password = secrets.compare_digest(credentials.password, DOCS_PASSWORD)
     if not (correct_username and correct_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

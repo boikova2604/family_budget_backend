@@ -4,7 +4,7 @@ Database session middleware для автоматического управле
 
 from typing import Any
 
-from fastapi import Request
+from fastapi import HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -42,10 +42,18 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
                 await session.commit()
                 return response
 
+            except HTTPException:
+                # HTTP exceptions should not rollback transaction
+                # They are expected errors and should be handled by FastAPI
+                await session.rollback()
+                raise
             except Exception as e:
                 # Откатываем транзакцию при ошибке
                 await session.rollback()
-                logger.error(f"Database transaction rolled back due to error: {e}")
+                logger.error(
+                    f"Database transaction rolled back due to error: {e}",
+                    exc_info=True,
+                )
                 raise
 
             finally:

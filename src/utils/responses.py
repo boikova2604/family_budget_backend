@@ -8,9 +8,13 @@ from utils.responses_schemas import (
     ForbiddenError,
     InternalError,
     NotFoundError,
+    SuccessResponse,
     TooManyRequestsError,
     UnauthorizedError,
 )
+
+# Export SuccessResponse for convenience
+__all__ = ["api_responses", "SuccessResponse"]
 
 
 def api_responses(

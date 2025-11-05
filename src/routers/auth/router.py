@@ -187,7 +187,7 @@ async def logout(session: DbSession, request: Request, response: Response) -> Re
 )
 async def me(session: DbSession, request: Request) -> dict:
     """Return the current user profile using access token cookie."""
-    from ...dependencies import (
+    from dependencies import (
         get_current_user,
     )  # avoid circular import at module import
 

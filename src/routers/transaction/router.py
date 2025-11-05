@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Request, status
 
 from database.dependencies import DbSession
-from src.dependencies import get_current_user
+from dependencies import get_current_user
 from routers.transaction.actions import (
     _create_transaction,
     _delete_transaction,

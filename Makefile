@@ -38,15 +38,15 @@ logs:
 
 # Show app logs only
 logs-app:
-	docker compose -f docker/docker-compose.yml logs -f fastapi_app_uv
+	docker compose -f docker/docker-compose.yml logs -f fastapi_app
 
 # Open shell in app container
 shell:
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv /bin/bash
+	docker compose -f docker/docker-compose.yml exec fastapi_app /bin/bash
 
 # Run tests
 test:
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv python -m pytest tests/ -v
+	docker compose -f docker/docker-compose.yml exec fastapi_app python -m pytest tests/ -v
 
 # Clean up containers and volumes
 clean:
@@ -63,14 +63,32 @@ prod:
 
 # Database operations
 db-migrate:
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv alembic upgrade head
+	docker compose -f docker/docker-compose.yml exec fastapi_app alembic upgrade head
 
 db-downgrade:
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv alembic downgrade -1
+	docker compose -f docker/docker-compose.yml exec fastapi_app alembic downgrade -1
 
 db-reset:
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv alembic downgrade base
-	docker compose -f docker/docker-compose.yml exec fastapi_app_uv alembic upgrade head
+	docker compose -f docker/docker-compose.yml exec fastapi_app alembic downgrade base
+	docker compose -f docker/docker-compose.yml exec fastapi_app alembic upgrade head
+
+# Migration management
+migrate-create:
+	@read -p "Enter migration message: " message; \
+	docker compose -f docker/docker-compose.yml exec fastapi_app python src/scripts/migrate.py create "$$message"
+
+migrate-current:
+	docker compose -f docker/docker-compose.yml exec fastapi_app python src/scripts/migrate.py current
+
+migrate-history:
+	docker compose -f docker/docker-compose.yml exec fastapi_app python src/scripts/migrate.py history
+
+migrate-check:
+	docker compose -f docker/docker-compose.yml exec fastapi_app python src/scripts/migrate.py check
+
+# Deploy migrations to remote server
+deploy-migrations:
+	docker compose -f docker/docker-compose.yml exec fastapi_app python src/scripts/deploy_migrations.py
 
 # Health check
 health:

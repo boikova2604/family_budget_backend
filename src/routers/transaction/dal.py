@@ -1,6 +1,6 @@
 """Data Access Layer for Transaction entity."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -42,7 +42,7 @@ class TransactionDAL:
             category_id=category_id,
             user_id=user_id,
             description=description,
-            transaction_date=transaction_date or datetime.utcnow(),
+            transaction_date=transaction_date or datetime.now(UTC),
         )
         self.session.add(transaction)
         await self.session.flush()

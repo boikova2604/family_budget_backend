@@ -81,7 +81,11 @@ async def refresh_token(
 ) -> TokenResponse:
     """Refresh access token using refresh token (legacy body-based)."""
     client_host = request.client.host if request.client else "unknown"
-    await rate_limit(f"rl:refresh:{client_host}", limit=20, window_seconds=60)
+    await rate_limit(
+        f"rl:refresh:{client_host}",
+        limit=app_cfg.refresh_rate_limit,
+        window_seconds=app_cfg.refresh_rate_window_seconds,
+    )
     tokens = await _refresh_token(body, session)
     set_access_cookie(
         response, tokens.access_token, max_age=int(ACCESS_TOKEN_EXPIRE_SECONDS)
@@ -128,7 +132,11 @@ async def login(
 async def refresh(session: DbSession, request: Request, response: Response) -> dict:
     """Refresh using HttpOnly refresh cookie; rotate refresh token and set new cookies."""
     client_host = request.client.host if request.client else "unknown"
-    await rate_limit(f"rl:refresh:{client_host}", limit=20, window_seconds=60)
+    await rate_limit(
+        f"rl:refresh:{client_host}",
+        limit=app_cfg.refresh_rate_limit,
+        window_seconds=app_cfg.refresh_rate_window_seconds,
+    )
     refresh_cookie = request.cookies.get(cookie_cfg.refresh_cookie_name)
     if not refresh_cookie:
         clear_access_cookie(response)

@@ -6,7 +6,7 @@ from sqlalchemy import text
 from config import app_cfg
 from database.dependencies import DbSession
 from utils.responses import SuccessResponse
-from utils.responses_schemas import SuccessResponseSchema
+from utils.responses_schemas import SuccessResponse as SuccessResponseSchema
 
 router = APIRouter()
 

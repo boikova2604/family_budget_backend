@@ -1,7 +1,7 @@
 """Pytest configuration and fixtures for auth tests."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
@@ -39,6 +39,44 @@ def mock_session():
 
 
 @pytest.fixture
+def mock_db_session(mock_session):
+    """Mock DB session for router tests (no real Postgres)."""
+    session = mock_session
+    session.execute = AsyncMock(return_value=None)
+    session.commit = AsyncMock()
+    session.rollback = AsyncMock()
+    # Avoid get_db() calling SessionTracker.track_session
+    session._users_microservice_session_id = True
+    return session
+
+
+@pytest.fixture
+def app(mock_db_session):
+    """FastAPI app with mocked DB session (no Postgres/Redis required for router tests)."""
+    from configuretion.app import App
+
+    _app = App().app
+
+    # AsyncSession(engine) in middleware must return a context manager that yields mock_db_session
+    mock_cm = MagicMock()
+    mock_cm.__aenter__ = AsyncMock(return_value=mock_db_session)
+    mock_cm.__aexit__ = AsyncMock(return_value=None)
+
+    patcher = patch("midleware.session_db.AsyncSession", return_value=mock_cm)
+    patcher.start()
+    yield _app
+    patcher.stop()
+
+
+@pytest.fixture
+def client(app):
+    """TestClient using app with mocked DB."""
+    from starlette.testclient import TestClient
+
+    return TestClient(app)
+
+
+@pytest.fixture
 def user_dal(mock_session):
     """UserDAL instance with mocked session."""
     return UserDAL(session=mock_session)
@@ -46,9 +84,8 @@ def user_dal(mock_session):
 
 @pytest.fixture
 def sample_user():
-    """Sample user data for testing."""
-    # Create user instance without triggering relationships
-    user = User.__new__(User)
+    """Sample user data for testing (plain object to avoid SQLAlchemy descriptor issues)."""
+    user = MagicMock(spec=User)
     user.id = uuid4()
     user.email = "test@example.com"
     user.password = "hashed_password"

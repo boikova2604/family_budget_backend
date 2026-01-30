@@ -1,0 +1,51 @@
+# Traefik v3 static configuration
+# Plugins: JWT, Google OIDC | Real client IP | Rate limit by IP
+
+api:
+  dashboard: true
+
+entryPoints:
+  web:
+    address: ":80"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        - "192.168.0.0/16"
+    # In dev behind single proxy: trust all (optional, tighten in prod)
+    # forwardedHeaders:
+    #   insecure: true
+  websecure:
+    address: ":443"
+    forwardedHeaders:
+      trustedIPs:
+        - "127.0.0.1/32"
+        - "10.0.0.0/8"
+        - "172.16.0.0/12"
+        - "192.168.0.0/16"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+  file:
+    directory: "/etc/traefik/dynamic"
+    watch: true
+
+experimental:
+  plugins:
+    # JWT validation (HS256/RS256/…)
+    jwt:
+      moduleName: github.com/traefik-plugins/traefik-jwt-plugin
+      version: "v0.10.0"
+    # Google OAuth / OIDC
+    googleoidc:
+      moduleName: github.com/andrewkroh/google-oidc-auth-middleware
+      version: "v0.3.0"
+
+log:
+  level: INFO
+
+# accessLog to stdout by default; optional: filePath for persistence
+accessLog: {}

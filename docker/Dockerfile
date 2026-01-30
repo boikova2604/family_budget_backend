@@ -32,6 +32,15 @@ COPY --link src ./src
 # Optionally precompile project bytecode for faster cold starts
 RUN python -m compileall -q /app/src
 
+# Test stage: same as builder but with dev deps and tests (for make test-docker)
+FROM builder AS test
+ENV PYTHONPATH=/app/src
+COPY --link tests ./tests
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --dev
+WORKDIR /app
+CMD ["uv", "run", "pytest", "tests/", "-v", "--no-cov"]
+
 
 # Runtime stage: minimal image with uv + Python 3.13, only app and deps
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm AS runtime

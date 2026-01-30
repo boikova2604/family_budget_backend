@@ -54,6 +54,27 @@ source .venv/bin/activate
 uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
+### Запуск тестов
+
+Через Makefile (нужен [uv](https://docs.astral.sh/uv/) и Python 3.13):
+
+```bash
+make help          # список всех команд
+
+make install       # установить зависимости (в т.ч. dev)
+make test          # запустить тесты
+make test-cov      # тесты с отчётом покрытия
+make test-fast     # тесты без покрытия (быстрее)
+make test-docker   # тесты в Docker (собирается образ с dev-зависимостями)
+```
+
+Или напрямую:
+
+```bash
+uv sync --dev
+uv run pytest tests/ -v
+```
+
 ### Запуск с Docker
 
 Проект включает удобный Makefile для управления Docker Compose:
@@ -86,7 +107,24 @@ make shell
 - PostgreSQL: localhost:5432
 - Redis: localhost:6379
 
+### Traefik (JWT, Google OAuth, реальный IP, рейт-лимит)
+
+В `docker/docker-compose.yml` добавлен **Traefik v3** как обратный прокси перед API:
+
+- **Плагин JWT** — проверка Bearer JWT на уровне прокси (опционально).
+- **Плагин Google OIDC** — аутентификация через Google OAuth (опционально).
+- **Реальный IP клиента** — `X-Forwarded-For` / `X-Real-IP`, бэкенд использует `utils.client_ip.get_client_ip(request)`.
+- **Рейт-лимит по реальному IP** — встроенный middleware Traefik + Redis-лимиты в приложении по IP.
+
+После `make up` API доступен через Traefik: `http://localhost/api/...` (порт 80) и напрямую: `http://localhost:8001/api/...`.
+
+Подробно: [docker/TRAEFIK.md](docker/TRAEFIK.md).
+
 Подробная документация по Docker командам: [DOCKER.md](DOCKER.md)
+
+### Отправка писем (Email)
+
+Сервис отправки email через SMTP используется для верификации email при регистрации и для сброса пароля. По умолчанию отключён (`EMAIL_ENABLED=false`). Для включения задайте переменные окружения (SMTP-хост, порт, логин/пароль, отправитель) и `EMAIL_ENABLED=true`. Подробно: [EMAIL.md](EMAIL.md).
 
 ## Структура проекта
 

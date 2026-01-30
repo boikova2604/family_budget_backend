@@ -57,7 +57,7 @@ class TestHealthCheckRedis:
     @pytest.mark.asyncio
     async def test_health_check_redis_success(self):
         """Test Redis health check with successful connection."""
-        with patch("routers.health.router.redis_manager") as mock_redis:
+        with patch("services.redis.rediska.redis_manager") as mock_redis:
             mock_redis.aget = AsyncMock(return_value=None)
             mock_redis.aset = AsyncMock()
 
@@ -70,7 +70,7 @@ class TestHealthCheckRedis:
     @pytest.mark.asyncio
     async def test_health_check_redis_failure(self):
         """Test Redis health check with connection failure."""
-        with patch("routers.health.router.redis_manager") as mock_redis:
+        with patch("services.redis.rediska.redis_manager") as mock_redis:
             mock_redis.aget.side_effect = Exception("Redis connection failed")
 
             with pytest.raises(Exception):
@@ -87,7 +87,7 @@ class TestHealthCheckFull:
         mock_session.execute.return_value = mock_result
         mock_session.commit = AsyncMock()
 
-        with patch("routers.health.router.redis_manager") as mock_redis:
+        with patch("services.redis.rediska.redis_manager") as mock_redis:
             mock_redis.aget = AsyncMock(return_value=b"ok")
 
             result = await health_check_full(mock_session)
@@ -100,7 +100,7 @@ class TestHealthCheckFull:
         mock_session.execute.side_effect = Exception("Database error")
         mock_session.rollback = AsyncMock()
 
-        with patch("routers.health.router.redis_manager") as mock_redis:
+        with patch("services.redis.rediska.redis_manager") as mock_redis:
             mock_redis.aget = AsyncMock(return_value=b"ok")
 
             result = await health_check_full(mock_session)
@@ -115,7 +115,7 @@ class TestHealthCheckFull:
         mock_session.execute.return_value = mock_result
         mock_session.commit = AsyncMock()
 
-        with patch("routers.health.router.redis_manager") as mock_redis:
+        with patch("services.redis.rediska.redis_manager") as mock_redis:
             mock_redis.aget.side_effect = Exception("Redis error")
 
             result = await health_check_full(mock_session)

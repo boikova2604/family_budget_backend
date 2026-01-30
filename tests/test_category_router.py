@@ -5,26 +5,13 @@ from uuid import uuid4
 
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 
 from routers.category.enums import CategoryType
 from routers.category.schemas import CategoryCreate, CategoryResponse
 
 
 class TestCategoryRouter:
-    """Test cases for Category router endpoints."""
-
-    @pytest.fixture
-    def app(self):
-        """Create FastAPI app for testing."""
-        from configuretion.app import App
-
-        return App().app
-
-    @pytest.fixture
-    def client(self, app):
-        """Create test client."""
-        return TestClient(app)
+    """Test cases for Category router endpoints (use app, client from conftest)."""
 
     @pytest.fixture
     def mock_user_id(self):
@@ -154,4 +141,23 @@ class TestCategoryRouter:
 
                 assert response.status_code == status.HTTP_204_NO_CONTENT
                 mock_delete.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_list_categories_unauthorized_without_cookie(self, client):
+        """Test GET /api/category/ without auth cookie returns 401."""
+        response = client.get("/api/category/")
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    @pytest.mark.asyncio
+    async def test_create_category_unauthorized_without_cookie(self, client):
+        """Test POST /api/category/ without auth cookie returns 401."""
+        response = client.post(
+            "/api/category/",
+            json={
+                "name": "Food",
+                "category_type": "expense",
+                "description": "Food expenses",
+            },
+        )
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

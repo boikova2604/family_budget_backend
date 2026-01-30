@@ -98,6 +98,24 @@ class CookieConfig:
     samesite_refresh: str = os.getenv("REFRESH_COOKIE_SAMESITE", "strict")
 
 
+# Email / SMTP configuration (for verification, password reset, notifications)
+@dataclass
+class EmailConfig:
+    """SMTP configuration for sending emails."""
+
+    enabled: bool = os.getenv("EMAIL_ENABLED", "false").lower() == "true"
+    host: str = os.getenv("SMTP_HOST", "localhost")
+    port: int = int(os.getenv("SMTP_PORT", "1025"))
+    user: str = os.getenv("SMTP_USER", "")
+    password: str = os.getenv("SMTP_PASSWORD", "")
+    from_email: str = os.getenv("SMTP_FROM", "noreply@localhost")
+    from_name: str = os.getenv("SMTP_FROM_NAME", "Family Budget")
+    use_tls: bool = os.getenv("SMTP_USE_TLS", "false").lower() == "true"
+    timeout: int = int(os.getenv("SMTP_TIMEOUT", "10"))
+    # Base URL for links in emails (e.g. https://app.example.com)
+    frontend_base_url: str = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+
+
 # Application configuration
 @dataclass
 class AppConfig:
@@ -124,6 +142,7 @@ class AppConfig:
 postgres_cfg = PostgresConfig()
 jwt_cfg = JWTConfig()
 redis_cfg = RedisConfig()
+email_cfg = EmailConfig()
 
 # Alias for compatibility with rediska.py
 redis = redis_cfg

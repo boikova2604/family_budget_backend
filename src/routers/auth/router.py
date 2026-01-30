@@ -14,6 +14,7 @@ from security.security import (
     verify_refresh_token,
 )
 from services.redis.rediska import redis_manager
+from utils.client_ip import get_client_ip
 from utils.cookies import (
     clear_access_cookie,
     clear_refresh_cookie,
@@ -80,9 +81,9 @@ async def refresh_token(
     body: RefreshTokenRequest, session: DbSession, request: Request, response: Response
 ) -> TokenResponse:
     """Refresh access token using refresh token (legacy body-based)."""
-    client_host = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     await rate_limit(
-        f"rl:refresh:{client_host}",
+        f"rl:refresh:{client_ip}",
         limit=app_cfg.refresh_rate_limit,
         window_seconds=app_cfg.refresh_rate_window_seconds,
     )
@@ -131,9 +132,9 @@ async def login(
 )
 async def refresh(session: DbSession, request: Request, response: Response) -> dict:
     """Refresh using HttpOnly refresh cookie; rotate refresh token and set new cookies."""
-    client_host = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     await rate_limit(
-        f"rl:refresh:{client_host}",
+        f"rl:refresh:{client_ip}",
         limit=app_cfg.refresh_rate_limit,
         window_seconds=app_cfg.refresh_rate_window_seconds,
     )

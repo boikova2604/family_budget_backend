@@ -1,0 +1,46 @@
+# Traefik dynamic config: middlewares
+# - Rate limit by real client IP (X-Forwarded-For)
+# - JWT plugin (optional, for protected routes)
+# - Google OIDC plugin (optional, for login/portal)
+
+http:
+  middlewares:
+    # --- Rate limit by real client IP ---
+    # Uses rightmost IP in X-Forwarded-For (real client when Traefik is edge)
+    rate-limit-by-ip:
+      rateLimit:
+        average: 100
+        period: 1m
+        burst: 50
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+
+    # --- JWT validation (plugin) ---
+    # Enable for routes that require Bearer JWT (e.g. /api/* except auth)
+    # Set TRAEFIK_JWT_SECRET in env and replace in config or use envsubst
+    jwt-auth:
+      plugin:
+        jwt:
+          signingSecret: "your-jwt-secret-match-backend"
+          signingAlgorithm: "HS256"
+
+    # --- Google OAuth / OIDC (plugin) ---
+    # Enable for routes that require Google login (e.g. dashboard or /login)
+    # Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, OIDC_COOKIE_SECRET in env
+    google-oidc-auth:
+      plugin:
+        googleoidc:
+          oidc:
+            clientID: "your-google-client-id.apps.googleusercontent.com"
+            clientSecret: "your-google-client-secret"
+          cookie:
+            secret: "hmac-secret-for-cookie-signing-min-32-chars"
+
+    # --- Chain: rate limit + optional auth (example) ---
+    api-chain:
+      chain:
+        middlewares:
+          - rate-limit-by-ip
+          # Uncomment to require JWT at Traefik level (backend also validates):
+          # - jwt-auth

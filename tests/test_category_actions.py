@@ -1,6 +1,6 @@
 """Tests for Category actions module."""
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
@@ -43,12 +43,12 @@ class TestCategoryActions:
             description=body.description,
         )
 
-        with pytest.patch("routers.category.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.category.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=mock_user)
             mock_user_dal_class.return_value = mock_user_dal
 
-            with pytest.patch(
+            with patch(
                 "routers.category.actions.CategoryDAL"
             ) as mock_category_dal_class:
                 mock_category_dal = AsyncMock()
@@ -75,7 +75,7 @@ class TestCategoryActions:
         user_id = uuid4()
         body = CategoryCreate(name="Food", category_type=CategoryType.EXPENSE)
 
-        with pytest.patch("routers.category.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.category.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=None)
             mock_user_dal_class.return_value = mock_user_dal
@@ -101,12 +101,12 @@ class TestCategoryActions:
         mock_user = MagicMock()
         mock_user.id = user_id
 
-        with pytest.patch("routers.category.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.category.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=mock_user)
             mock_user_dal_class.return_value = mock_user_dal
 
-            with pytest.patch(
+            with patch(
                 "routers.category.actions.CategoryDAL"
             ) as mock_category_dal_class:
                 mock_category_dal = AsyncMock()
@@ -142,7 +142,7 @@ class TestCategoryActions:
             ),
         ]
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -170,7 +170,7 @@ class TestCategoryActions:
             user_id=user_id,
         )
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -191,7 +191,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -219,7 +219,7 @@ class TestCategoryActions:
             user_id=user_id,
         )
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -240,7 +240,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -262,7 +262,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.category.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()

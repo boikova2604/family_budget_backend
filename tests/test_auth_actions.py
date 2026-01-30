@@ -35,20 +35,23 @@ class TestSignUpAction:
         user_dal.create_user.return_value = sample_user
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
             patch(
-                "src.routers.auth.actions.create_access_token",
+                "routers.auth.actions.create_access_token",
                 return_value="access_token",
             ),
             patch(
-                "src.routers.auth.actions.create_refresh_token",
+                "routers.auth.actions.create_refresh_token",
                 return_value="refresh_token",
             ),
-            patch("src.routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.email_service") as mock_email,
         ):
             mock_hasher.return_value.get_password_hash.return_value = "hashed_password"
             mock_redis.aset_tokens_pipelined = AsyncMock()
+            mock_redis.aset = AsyncMock()
+            mock_email.send_verification = AsyncMock()
 
             # Act
             result = await _sign_up(signup_data, mock_session)
@@ -70,7 +73,7 @@ class TestSignUpAction:
         user_dal = AsyncMock()
         user_dal.get_user_by_email.return_value = sample_user
 
-        with patch("src.routers.auth.actions.UserDAL", return_value=user_dal):
+        with patch("routers.auth.actions.UserDAL", return_value=user_dal):
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
                 await _sign_up(signup_data, mock_session)
@@ -87,8 +90,8 @@ class TestSignUpAction:
         user_dal.create_user.return_value = None
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
         ):
             mock_hasher.return_value.get_password_hash.return_value = "hashed_password"
 
@@ -111,17 +114,17 @@ class TestSignInAction:
         user_dal.get_user_by_email.return_value = sample_user
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
             patch(
-                "src.routers.auth.actions.create_access_token",
+                "routers.auth.actions.create_access_token",
                 return_value="access_token",
             ),
             patch(
-                "src.routers.auth.actions.create_refresh_token",
+                "routers.auth.actions.create_refresh_token",
                 return_value="refresh_token",
             ),
-            patch("src.routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.redis_manager") as mock_redis,
         ):
             mock_hasher.return_value.verify_password.return_value = True
             mock_redis.aset_tokens_pipelined = AsyncMock()
@@ -143,7 +146,7 @@ class TestSignInAction:
         user_dal = AsyncMock()
         user_dal.get_user_by_email.return_value = None
 
-        with patch("src.routers.auth.actions.UserDAL", return_value=user_dal):
+        with patch("routers.auth.actions.UserDAL", return_value=user_dal):
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
                 await _sign_in(signin_data, mock_session)
@@ -161,8 +164,8 @@ class TestSignInAction:
         user_dal.get_user_by_email.return_value = sample_user
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
         ):
             mock_hasher.return_value.verify_password.return_value = False
 
@@ -185,8 +188,8 @@ class TestVerifyEmailAction:
         email = "test@example.com"
         body = VerifyEmail(token=token)
 
-        with patch("src.routers.auth.actions.redis_manager") as mock_redis:
-            mock_redis.aget.return_value = email.encode()
+        with patch("routers.auth.actions.redis_manager") as mock_redis:
+            mock_redis.aget = AsyncMock(return_value=email.encode())
             mock_redis.adelete = AsyncMock()
 
             # Act
@@ -204,8 +207,8 @@ class TestVerifyEmailAction:
         token = "invalid_token"
         body = VerifyEmail(token=token)
 
-        with patch("src.routers.auth.actions.redis_manager") as mock_redis:
-            mock_redis.aget.return_value = None
+        with patch("routers.auth.actions.redis_manager") as mock_redis:
+            mock_redis.aget = AsyncMock(return_value=None)
 
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
@@ -230,8 +233,8 @@ class TestChangePasswordAction:
         user_dal.update_user_password = AsyncMock()
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
         ):
             mock_hasher.return_value.verify_password.return_value = True
             mock_hasher.return_value.get_password_hash.return_value = (
@@ -256,7 +259,7 @@ class TestChangePasswordAction:
         user_dal = AsyncMock()
         user_dal.get_user_by_email.return_value = None
 
-        with patch("src.routers.auth.actions.UserDAL", return_value=user_dal):
+        with patch("routers.auth.actions.UserDAL", return_value=user_dal):
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
                 await _change_password(body, user_email, mock_session)
@@ -279,8 +282,8 @@ class TestChangePasswordAction:
         user_dal.get_user_by_email.return_value = sample_user
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.Hasher") as mock_hasher,
         ):
             mock_hasher.return_value.verify_password.return_value = False
 
@@ -304,13 +307,22 @@ class TestResetPasswordRequestAction:
         user_dal = AsyncMock()
         user_dal.get_user_by_email.return_value = sample_user
 
-        with patch("src.routers.auth.actions.UserDAL", return_value=user_dal):
+        with (
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.email_service") as mock_email,
+        ):
+            mock_redis.aset = AsyncMock()
+            mock_email.send_password_reset = AsyncMock()
+
             # Act
             result = await _reset_password_request(body, mock_session)
 
             # Assert
             assert result.message == "Reset password token sent."
             user_dal.get_user_by_email.assert_called_once_with(email=body.email)
+            mock_redis.aset.assert_called_once()
+            mock_email.send_password_reset.assert_called_once()
 
     @pytest.mark.asyncio
     async def test_reset_password_request_user_not_found(self, mock_session):
@@ -321,7 +333,7 @@ class TestResetPasswordRequestAction:
         user_dal = AsyncMock()
         user_dal.get_user_by_email.return_value = None
 
-        with patch("src.routers.auth.actions.UserDAL", return_value=user_dal):
+        with patch("routers.auth.actions.UserDAL", return_value=user_dal):
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
                 await _reset_password_request(body, mock_session)
@@ -345,11 +357,11 @@ class TestResetPasswordAction:
         user_dal.update_user_password = AsyncMock()
 
         with (
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
-            patch("src.routers.auth.actions.redis_manager") as mock_redis,
-            patch("src.routers.auth.actions.Hasher") as mock_hasher,
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.Hasher") as mock_hasher,
         ):
-            mock_redis.aget.return_value = email.encode()
+            mock_redis.aget = AsyncMock(return_value=email.encode())
             mock_redis.adelete = AsyncMock()
             mock_hasher.return_value.get_password_hash.return_value = (
                 "new_hashed_password"
@@ -371,8 +383,8 @@ class TestResetPasswordAction:
         token = "invalid_token"
         body = ResetPasswordForm(token=token, new_password="new_password")
 
-        with patch("src.routers.auth.actions.redis_manager") as mock_redis:
-            mock_redis.aget.return_value = None
+        with patch("routers.auth.actions.redis_manager") as mock_redis:
+            mock_redis.aget = AsyncMock(return_value=None)
 
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
@@ -389,8 +401,8 @@ class TestResetPasswordAction:
         email = "test@example.com"
         body = ResetPasswordForm(token=token, new_password="")
 
-        with patch("src.routers.auth.actions.redis_manager") as mock_redis:
-            mock_redis.aget.return_value = email.encode()
+        with patch("routers.auth.actions.redis_manager") as mock_redis:
+            mock_redis.aget = AsyncMock(return_value=email.encode())
 
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
@@ -414,19 +426,20 @@ class TestRefreshTokenAction:
 
         with (
             patch(
-                "src.routers.auth.actions.verify_refresh_token",
+                "routers.auth.actions.verify_refresh_token",
+                new_callable=AsyncMock,
                 return_value={"username": str(sample_user.id), "jti": "token_id"},
             ),
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
             patch(
-                "src.routers.auth.actions.create_access_token",
+                "routers.auth.actions.create_access_token",
                 return_value="new_access_token",
             ),
             patch(
-                "src.routers.auth.actions.create_refresh_token",
+                "routers.auth.actions.create_refresh_token",
                 return_value="new_refresh_token",
             ),
-            patch("src.routers.auth.actions.redis_manager") as mock_redis,
+            patch("routers.auth.actions.redis_manager") as mock_redis,
         ):
             mock_redis.aset_tokens_pipelined = AsyncMock()
 
@@ -448,7 +461,7 @@ class TestRefreshTokenAction:
         body = RefreshTokenRequest(refresh_token=refresh_token)
 
         with patch(
-            "src.routers.auth.actions.verify_refresh_token",
+            "routers.auth.actions.verify_refresh_token",
             side_effect=HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid refresh token",
@@ -472,10 +485,11 @@ class TestRefreshTokenAction:
 
         with (
             patch(
-                "src.routers.auth.actions.verify_refresh_token",
+                "routers.auth.actions.verify_refresh_token",
+                new_callable=AsyncMock,
                 return_value={"username": "user_id_123", "jti": "token_id"},
             ),
-            patch("src.routers.auth.actions.UserDAL", return_value=user_dal),
+            patch("routers.auth.actions.UserDAL", return_value=user_dal),
         ):
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:

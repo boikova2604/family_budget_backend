@@ -1,11 +1,38 @@
+# Family Budget Backend + Traefik
+# Traefik: JWT plugin, Google OIDC plugin, real client IP, rate limit by IP
 
+networks:
+  web:
+    driver: bridge
 
 services:
+  traefik:
+    image: traefik:v3.2
+    container_name: traefik_family_budget
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+    networks:
+      - web
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+
   fastapi_app:
     build:
       context: ../
       dockerfile: docker/Dockerfile
     container_name: fastapi_app_uv
+    expose:
+      - "8001"
     ports:
       - "8001:8001"
     environment:
@@ -16,6 +43,12 @@ services:
       - REDIS_DB=9
       - JWT_SECRET=knl2kfj02ed9sd10w19e1k
       - JWT_ALG=HS256
-
+    networks:
+      - web
     restart: unless-stopped
-
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=PathPrefix(`/api`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      - "traefik.http.routers.api.middlewares=api-chain@file"
+      - "traefik.http.services.fastapi_app.loadbalancer.server.port=8001"

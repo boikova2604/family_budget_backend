@@ -7,25 +7,12 @@ from uuid import uuid4
 
 import pytest
 from fastapi import status
-from fastapi.testclient import TestClient
 
 from routers.transaction.schemas import TransactionResponse, TransactionSummaryResponse
 
 
 class TestTransactionRouter:
-    """Test cases for Transaction router endpoints."""
-
-    @pytest.fixture
-    def app(self):
-        """Create FastAPI app for testing."""
-        from configuretion.app import App
-
-        return App().app
-
-    @pytest.fixture
-    def client(self, app):
-        """Create test client."""
-        return TestClient(app)
+    """Test cases for Transaction router endpoints (use app, client from conftest)."""
 
     @pytest.fixture
     def mock_user_id(self):
@@ -184,4 +171,23 @@ class TestTransactionRouter:
 
                 assert response.status_code == status.HTTP_204_NO_CONTENT
                 mock_delete.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_list_transactions_unauthorized_without_cookie(self, client):
+        """Test GET /api/transaction/ without auth cookie returns 401."""
+        response = client.get("/api/transaction/")
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    @pytest.mark.asyncio
+    async def test_create_transaction_unauthorized_without_cookie(self, client):
+        """Test POST /api/transaction/ without auth cookie returns 401."""
+        response = client.post(
+            "/api/transaction/",
+            json={
+                "amount": "100.50",
+                "category_id": str(uuid4()),
+                "description": "Test",
+            },
+        )
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

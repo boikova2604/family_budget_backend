@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
@@ -56,12 +56,12 @@ class TestTransactionActions:
             transaction_date=datetime.now(UTC),
         )
 
-        with pytest.patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=mock_user)
             mock_user_dal_class.return_value = mock_user_dal
 
-            with pytest.patch(
+            with patch(
                 "routers.transaction.actions.CategoryDAL"
             ) as mock_category_dal_class:
                 mock_category_dal = AsyncMock()
@@ -70,7 +70,7 @@ class TestTransactionActions:
                 )
                 mock_category_dal_class.return_value = mock_category_dal
 
-                with pytest.patch(
+                with patch(
                     "routers.transaction.actions.TransactionDAL"
                 ) as mock_transaction_dal_class:
                     mock_transaction_dal = AsyncMock()
@@ -94,7 +94,7 @@ class TestTransactionActions:
         user_id = uuid4()
         body = TransactionCreate(amount=Decimal("100.50"), category_id=uuid4())
 
-        with pytest.patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=None)
             mock_user_dal_class.return_value = mock_user_dal
@@ -117,12 +117,12 @@ class TestTransactionActions:
         mock_user = MagicMock()
         mock_user.id = user_id
 
-        with pytest.patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
+        with patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
             mock_user_dal.get_user_by_id = AsyncMock(return_value=mock_user)
             mock_user_dal_class.return_value = mock_user_dal
 
-            with pytest.patch(
+            with patch(
                 "routers.transaction.actions.CategoryDAL"
             ) as mock_category_dal_class:
                 mock_category_dal = AsyncMock()
@@ -158,7 +158,7 @@ class TestTransactionActions:
             ),
         ]
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -196,7 +196,7 @@ class TestTransactionActions:
             )
         ]
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -228,7 +228,7 @@ class TestTransactionActions:
             transaction_date=datetime.now(UTC),
         )
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -251,7 +251,7 @@ class TestTransactionActions:
         transaction_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -288,14 +288,14 @@ class TestTransactionActions:
             transaction_date=datetime.now(UTC),
         )
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.get_category_by_id = AsyncMock(return_value=mock_category)
             mock_category_dal_class.return_value = mock_category_dal
 
-            with pytest.patch(
+            with patch(
                 "routers.transaction.actions.TransactionDAL"
             ) as mock_transaction_dal_class:
                 mock_transaction_dal = AsyncMock()
@@ -322,7 +322,7 @@ class TestTransactionActions:
         user_id = uuid4()
         body = TransactionUpdate(category_id=uuid4())
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
@@ -343,7 +343,7 @@ class TestTransactionActions:
         transaction_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -365,7 +365,7 @@ class TestTransactionActions:
         transaction_id = uuid4()
         user_id = uuid4()
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()
@@ -389,7 +389,7 @@ class TestTransactionActions:
             "balance": Decimal("500.00"),
         }
 
-        with pytest.patch(
+        with patch(
             "routers.transaction.actions.TransactionDAL"
         ) as mock_transaction_dal_class:
             mock_transaction_dal = AsyncMock()

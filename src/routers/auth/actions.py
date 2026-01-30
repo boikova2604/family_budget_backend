@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta
 
 from fastapi import HTTPException, status
@@ -11,6 +12,11 @@ from security.security import (
     create_refresh_token,
     hash_token,
     verify_refresh_token,
+)
+from services.email.sender import (
+    EMAIL_VERIFY_TOKEN_TTL,
+    PASSWORD_RESET_TOKEN_TTL,
+    email_service,
 )
 from services.redis.rediska import redis_manager
 from utils.logger import get_logger
@@ -69,6 +75,18 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
         access_ttl=int(ACCESS_TOKEN_EXPIRE_SECONDS),
         refresh_token_hash=hash_token(refresh_token),
         refresh_ttl=int(REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60),
+    )
+
+    # Отправляем письмо для верификации email (ссылка в письме)
+    verify_token = secrets.token_urlsafe(32)
+    await redis_manager.aset(
+        f"email_verify:{verify_token}",
+        user.email.encode(),
+        expire=EMAIL_VERIFY_TOKEN_TTL,
+    )
+    await email_service.send_verification(
+        to_email=user.email,
+        verify_token=verify_token,
     )
 
     return SingUpResponse(
@@ -218,12 +236,16 @@ async def _reset_password_request(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found."
         )
 
-    # TODO: Implement email service
-    # Здесь надо сгенерировать токен сброса и отправить на email
-    # import secrets
-    # reset_token = secrets.token_urlsafe(32)
-    # await redis_manager.aset(f"password_reset:{reset_token}", body.email.encode(), expire=3600)
-    # await EmailService().send_reset_token(user=user, token=reset_token)
+    reset_token = secrets.token_urlsafe(32)
+    await redis_manager.aset(
+        f"password_reset:{reset_token}",
+        body.email.encode(),
+        expire=PASSWORD_RESET_TOKEN_TTL,
+    )
+    await email_service.send_password_reset(
+        to_email=body.email,
+        reset_token=reset_token,
+    )
 
     return MessageResponse(message="Reset password token sent.")
 

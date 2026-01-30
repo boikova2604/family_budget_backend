@@ -1,21 +1,31 @@
 # Family Budget Backend - Docker Compose Management
 
-.PHONY: help build up down restart logs shell test clean dev prod
+.PHONY: help build up down restart logs shell test test-cov test-fast test-docker install clean dev prod
 
 # Default target
 help:
 	@echo "Available commands:"
-	@echo "  build     - Build Docker images"
-	@echo "  up        - Start all services"
-	@echo "  down      - Stop all services"
-	@echo "  restart   - Restart all services"
-	@echo "  logs      - Show logs for all services"
-	@echo "  logs-app  - Show logs for app service only"
-	@echo "  shell     - Open shell in app container"
-	@echo "  test      - Run tests in app container"
-	@echo "  clean     - Remove containers and volumes"
-	@echo "  dev       - Start development environment"
-	@echo "  prod      - Start production environment"
+	@echo ""
+	@echo "Tests (local):"
+	@echo "  test        - Run tests locally (uv run pytest)"
+	@echo "  test-cov    - Run tests with coverage report"
+	@echo "  test-fast   - Run tests without coverage (faster)"
+	@echo "  test-docker - Run tests in Docker (builds test image)"
+	@echo ""
+	@echo "Setup:"
+	@echo "  install     - Install dependencies (uv sync --dev)"
+	@echo ""
+	@echo "Docker:"
+	@echo "  build      - Build Docker images"
+	@echo "  up         - Start all services"
+	@echo "  down       - Stop all services"
+	@echo "  restart    - Restart all services"
+	@echo "  logs       - Show logs for all services"
+	@echo "  logs-app   - Show logs for app service only"
+	@echo "  shell      - Open shell in app container"
+	@echo "  clean      - Remove containers and volumes"
+	@echo "  dev        - Start development environment"
+	@echo "  prod       - Start production environment"
 
 # Build images
 build:
@@ -44,9 +54,27 @@ logs-app:
 shell:
 	docker compose -f docker/docker-compose.yml exec fastapi_app /bin/bash
 
-# Run tests
+# --- Tests (local, no Docker) ---
+# Install dev dependencies
+install:
+	uv sync --dev
+
+# Run tests locally (preferred: use uv)
 test:
-	docker compose -f docker/docker-compose.yml exec fastapi_app python -m pytest tests/ -v
+	uv run pytest tests/ -v
+
+# Run tests with coverage
+test-cov:
+	uv run pytest tests/ -v --cov=src --cov-report=term-missing --cov-report=html:htmlcov
+
+# Run tests without coverage (faster)
+test-fast:
+	uv run pytest tests/ -v --no-cov
+
+# Run tests in Docker (builds image with dev deps and tests)
+test-docker:
+	docker build -f docker/Dockerfile --target test -t family-budget-test .
+	docker run --rm family-budget-test uv run pytest tests/ -v --no-cov
 
 # Clean up containers and volumes
 clean:

@@ -85,7 +85,7 @@ services:
       - "8000:8000"
     environment:
       - POSTGRES_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}
-      - REDIS_HOST=redis
+      - REDIS_HOST=redis_family_budget
       - REDIS_PASSWORD=${REDIS_PASSWORD:-password}
       - REDIS_PORT=6379
       - REDIS_DB=${REDIS_DB:-0}

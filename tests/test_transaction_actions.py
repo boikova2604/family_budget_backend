@@ -37,7 +37,7 @@ class TestTransactionActions:
         category_id = uuid4()
         body = TransactionCreate(
             amount=Decimal("100.50"),
-            category_id=category_id,
+            category_id=str(category_id),
             description="Test transaction",
         )
 
@@ -92,11 +92,76 @@ class TestTransactionActions:
                     mock_transaction_dal.create_transaction.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_create_transaction_by_category_name(self, mock_session):
+        """Test transaction creation with category name instead of UUID."""
+        user_id = uuid4()
+        category_id = uuid4()
+        body = TransactionCreate(
+            amount=Decimal("100.50"),
+            category_id="Зарплата",
+            description="Salary",
+        )
+
+        mock_user = MagicMock()
+        mock_user.id = user_id
+
+        mock_category = Category(
+            id=category_id,
+            name="Зарплата",
+            category_type=CategoryType.INCOME,
+            user_id=user_id,
+        )
+
+        created_transaction = Transaction(
+            id=uuid4(),
+            amount=body.amount,
+            category_id=category_id,
+            user_id=user_id,
+            description=body.description,
+            transaction_date=datetime.now(UTC),
+        )
+
+        with patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
+            mock_user_dal = AsyncMock()
+            mock_user_dal.get_user_by_id = AsyncMock(return_value=mock_user)
+            mock_user_dal_class.return_value = mock_user_dal
+
+            with patch(
+                "routers.transaction.actions.CategoryDAL"
+            ) as mock_category_dal_class:
+                mock_category_dal = AsyncMock()
+                mock_category_dal.get_category_by_id = AsyncMock()
+                mock_category_dal.get_category_by_name = AsyncMock(
+                    return_value=mock_category
+                )
+                mock_category_dal_class.return_value = mock_category_dal
+
+                with patch(
+                    "routers.transaction.actions.TransactionDAL"
+                ) as mock_transaction_dal_class:
+                    mock_transaction_dal = AsyncMock()
+                    mock_transaction_dal.create_transaction = AsyncMock(
+                        return_value=created_transaction
+                    )
+                    mock_transaction_dal_class.return_value = mock_transaction_dal
+
+                    result = await _create_transaction(
+                        body, user_id, mock_session
+                    )
+
+                    assert result.category_id == category_id
+                    mock_category_dal.get_category_by_name.assert_called_once_with(
+                        name="Зарплата", user_id=user_id
+                    )
+
+    @pytest.mark.asyncio
     async def test_create_transaction_user_not_found(self, mock_session):
         """Test transaction creation when user not found."""
         # Arrange
         user_id = uuid4()
-        body = TransactionCreate(amount=Decimal("100.50"), category_id=uuid4())
+        body = TransactionCreate(
+            amount=Decimal("100.50"), category_id=str(uuid4())
+        )
 
         with patch("routers.transaction.actions.UserDAL") as mock_user_dal_class:
             mock_user_dal = AsyncMock()
@@ -116,7 +181,9 @@ class TestTransactionActions:
         # Arrange
         user_id = uuid4()
         category_id = uuid4()
-        body = TransactionCreate(amount=Decimal("100.50"), category_id=category_id)
+        body = TransactionCreate(
+            amount=Decimal("100.50"), category_id=str(category_id)
+        )
 
         mock_user = MagicMock()
         mock_user.id = user_id
@@ -131,6 +198,11 @@ class TestTransactionActions:
             ) as mock_category_dal_class:
                 mock_category_dal = AsyncMock()
                 mock_category_dal.get_category_by_id = AsyncMock(return_value=None)
+                mock_category_dal.get_category_by_name = AsyncMock(return_value=None)
+                mock_category_dal.count_categories_by_user = AsyncMock(
+                    return_value=1
+                )
+                mock_category_dal.create_category = AsyncMock()
                 mock_category_dal_class.return_value = mock_category_dal
 
                 # Act & Assert
@@ -138,7 +210,7 @@ class TestTransactionActions:
                     await _create_transaction(body, user_id, mock_session)
 
                 assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
-                assert "Category not found" in exc_info.value.detail
+                assert "not found" in exc_info.value.detail
 
     @pytest.mark.asyncio
     async def test_get_transactions_success(self, mock_session):
@@ -273,7 +345,9 @@ class TestTransactionActions:
         transaction_id = uuid4()
         user_id = uuid4()
         new_category_id = uuid4()
-        body = TransactionUpdate(amount=Decimal("150.00"), category_id=new_category_id)
+        body = TransactionUpdate(
+            amount=Decimal("150.00"), category_id=str(new_category_id)
+        )
 
         mock_category = Category(
             id=new_category_id,
@@ -294,7 +368,11 @@ class TestTransactionActions:
             "routers.transaction.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
-            mock_category_dal.get_category_by_id = AsyncMock(return_value=mock_category)
+            mock_category_dal.get_category_by_id = AsyncMock(
+                return_value=mock_category
+            )
+            mock_category_dal.get_category_by_name = AsyncMock()
+            mock_category_dal.count_categories_by_user = AsyncMock()
             mock_category_dal_class.return_value = mock_category_dal
 
             with patch(
@@ -322,21 +400,28 @@ class TestTransactionActions:
         # Arrange
         transaction_id = uuid4()
         user_id = uuid4()
-        body = TransactionUpdate(category_id=uuid4())
+        body = TransactionUpdate(category_id=str(uuid4()))
 
         with patch(
             "routers.transaction.actions.CategoryDAL"
         ) as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.get_category_by_id = AsyncMock(return_value=None)
+            mock_category_dal.get_category_by_name = AsyncMock(return_value=None)
+            mock_category_dal.count_categories_by_user = AsyncMock(
+                return_value=1
+            )
+            mock_category_dal.create_category = AsyncMock()
             mock_category_dal_class.return_value = mock_category_dal
 
             # Act & Assert
             with pytest.raises(HTTPException) as exc_info:
-                await _update_transaction(transaction_id, body, user_id, mock_session)
+                await _update_transaction(
+                    transaction_id, body, user_id, mock_session
+                )
 
             assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
-            assert "Category not found" in exc_info.value.detail
+            assert "not found" in exc_info.value.detail
 
     @pytest.mark.asyncio
     async def test_delete_transaction_success(self, mock_session):

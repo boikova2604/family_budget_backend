@@ -24,11 +24,11 @@ class TestTransactionCreate:
         cat_id = uuid4()
         data = TransactionCreate(
             amount=Decimal("100.50"),
-            category_id=cat_id,
+            category_id=str(cat_id),
             description="Groceries",
         )
         assert data.amount == Decimal("100.50")
-        assert data.category_id == cat_id
+        assert data.category_id == str(cat_id)
         assert data.description == "Groceries"
         assert data.transaction_date is None
 
@@ -36,30 +36,46 @@ class TestTransactionCreate:
         now = datetime.now(UTC)
         data = TransactionCreate(
             amount=Decimal("50.00"),
-            category_id=uuid4(),
+            category_id=str(uuid4()),
             transaction_date=now,
         )
         assert data.transaction_date == now
 
+    def test_create_accepts_category_name(self):
+        """category_id accepts category name (string) as well as UUID."""
+        data = TransactionCreate(
+            amount=Decimal("100.00"),
+            category_id="Зарплата",
+        )
+        assert data.category_id == "Зарплата"
+
     def test_create_zero_amount_fails(self):
         with pytest.raises(ValidationError):
-            TransactionCreate(amount=Decimal("0"), category_id=uuid4())
+            TransactionCreate(
+                amount=Decimal("0"), category_id=str(uuid4())
+            )
 
     def test_create_negative_amount_fails(self):
         with pytest.raises(ValidationError):
-            TransactionCreate(amount=Decimal("-10.00"), category_id=uuid4())
+            TransactionCreate(
+                amount=Decimal("-10.00"), category_id=str(uuid4())
+            )
 
     def test_create_missing_amount_fails(self):
         with pytest.raises(ValidationError):
-            TransactionCreate(category_id=uuid4())
+            TransactionCreate(category_id=str(uuid4()))
 
     def test_create_missing_category_fails(self):
         with pytest.raises(ValidationError):
             TransactionCreate(amount=Decimal("10.00"))
 
-    def test_create_invalid_category_id_fails(self):
-        with pytest.raises(ValidationError):
-            TransactionCreate(amount=Decimal("10.00"), category_id="not-a-uuid")
+    def test_create_amount_from_string(self):
+        """amount accepts string and coerces to Decimal."""
+        data = TransactionCreate(
+            amount="150.50",
+            category_id=str(uuid4()),
+        )
+        assert data.amount == Decimal("150.50")
 
 
 class TestTransactionUpdate:

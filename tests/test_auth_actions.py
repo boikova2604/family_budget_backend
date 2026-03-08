@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException, status
 
 from routers.auth.actions import (
+    DEFAULT_CATEGORIES,
     _change_password,
     _refresh_token,
     _reset_password,
@@ -34,8 +35,15 @@ class TestSignUpAction:
         user_dal.get_user_by_email.return_value = None
         user_dal.create_user.return_value = sample_user
 
+        mock_category_dal = AsyncMock()
+        mock_category_dal.create_category = AsyncMock()
+
         with (
             patch("routers.auth.actions.UserDAL", return_value=user_dal),
+            patch(
+                "routers.category.dal.CategoryDAL",
+                return_value=mock_category_dal,
+            ),
             patch("routers.auth.actions.Hasher") as mock_hasher,
             patch(
                 "routers.auth.actions.create_access_token",
@@ -65,6 +73,9 @@ class TestSignUpAction:
             user_dal.get_user_by_email.assert_called_once_with(email=signup_data.email)
             user_dal.create_user.assert_called_once()
             mock_redis.aset_tokens_pipelined.assert_called_once()
+            assert mock_category_dal.create_category.call_count == len(
+                DEFAULT_CATEGORIES
+            )
 
     @pytest.mark.asyncio
     async def test_signup_email_exists(self, mock_session, signup_data, sample_user):

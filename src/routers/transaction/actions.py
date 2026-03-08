@@ -46,9 +46,43 @@ async def _create_transaction(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
         )
 
-    # Verify category exists and belongs to user
+    # Parse and convert amount
+    try:
+        if isinstance(body.amount, str):
+            amount = Decimal(body.amount)
+        elif isinstance(body.amount, (int, float)):
+            amount = Decimal(str(body.amount))
+        else:
+            amount = body.amount
+        
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+    except (ValueError, TypeError) as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid amount: {str(e)}"
+        )
+
+    # Resolve category_id: if it's a string, treat as name; if UUID-like, treat as ID
     category_dal = CategoryDAL(session=session)
-    category = await category_dal.get_category_by_id(body.category_id, user_id)
+    category_id: UUID
+    
+    if isinstance(body.category_id, UUID):
+        category_id = body.category_id
+    else:
+        # Try to find category by name
+        category = await category_dal.get_category_by_name(
+            name=str(body.category_id), user_id=user_id
+        )
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Category '{body.category_id}' not found",
+            )
+        category_id = category.id
+
+    # Verify category exists and belongs to user
+    category = await category_dal.get_category_by_id(category_id, user_id)
     if not category:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
@@ -56,8 +90,8 @@ async def _create_transaction(
 
     transaction_dal = TransactionDAL(session=session)
     transaction = await transaction_dal.create_transaction(
-        amount=body.amount,
-        category_id=body.category_id,
+        amount=amount,
+        category_id=category_id,
         user_id=user_id,
         description=body.description,
         transaction_date=body.transaction_date,
@@ -193,10 +227,45 @@ async def _update_transaction(
     Raises:
         HTTPException: If transaction or category not found
     """
-    # Verify category if provided
+    # Parse and convert amount if provided
+    amount: Decimal | None = None
+    if body.amount is not None:
+        try:
+            if isinstance(body.amount, str):
+                amount = Decimal(body.amount)
+            elif isinstance(body.amount, (int, float)):
+                amount = Decimal(str(body.amount))
+            else:
+                amount = body.amount
+            
+            if amount <= 0:
+                raise ValueError("Amount must be positive")
+        except (ValueError, TypeError) as e:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Invalid amount: {str(e)}"
+            )
+
+    # Resolve category_id if provided: if it's a string, treat as name; if UUID-like, treat as ID
+    category_id: UUID | None = None
     if body.category_id:
         category_dal = CategoryDAL(session=session)
-        category = await category_dal.get_category_by_id(body.category_id, user_id)
+        if isinstance(body.category_id, UUID):
+            category_id = body.category_id
+        else:
+            # Try to find category by name
+            category = await category_dal.get_category_by_name(
+                name=str(body.category_id), user_id=user_id
+            )
+            if not category:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Category '{body.category_id}' not found",
+                )
+            category_id = category.id
+
+        # Verify category exists and belongs to user
+        category = await category_dal.get_category_by_id(category_id, user_id)
         if not category:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
@@ -206,9 +275,9 @@ async def _update_transaction(
     transaction = await transaction_dal.update_transaction(
         transaction_id=transaction_id,
         user_id=user_id,
-        amount=body.amount,
+        amount=amount,
         description=body.description,
-        category_id=body.category_id,
+        category_id=category_id,
         transaction_date=body.transaction_date,
     )
 

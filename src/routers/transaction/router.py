@@ -36,12 +36,23 @@ router = APIRouter()
     status_code=status.HTTP_201_CREATED,
 )
 async def create_transaction(
-    body: TransactionCreate, session: DbSession, request: Request
+    body: dict, session: DbSession, request: Request
 ) -> TransactionResponse:
     """Create a new transaction for the current user."""
     user_id_str = await get_current_user(request)
     user_id = UUID(user_id_str)
-    return await _create_transaction(body, user_id, session)
+    
+    # Parse the transaction create data manually
+    from routers.transaction.schemas import TransactionCreate
+    try:
+        create_data = TransactionCreate(**body)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid transaction data: {str(e)}"
+        )
+    
+    return await _create_transaction(create_data, user_id, session)
 
 
 @router.get(

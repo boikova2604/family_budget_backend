@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from pydantic_config import default_config
 
@@ -13,11 +13,13 @@ from pydantic_config import default_config
 class TransactionCreate(BaseModel):
     """Schema for creating a new transaction."""
 
-    amount: Decimal = Field(
-        ..., gt=0, description="Transaction amount (must be positive)"
+    amount: Decimal | int | str = Field(
+        ..., description="Transaction amount (must be positive)"
     )
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID = Field(..., description="Category ID")
+    category_id: UUID | str = Field(
+        ..., description="Category ID (UUID or name)"
+    )
     transaction_date: datetime | None = Field(
         None, description="Transaction date (defaults to now)"
     )
@@ -28,9 +30,9 @@ class TransactionCreate(BaseModel):
 class TransactionUpdate(BaseModel):
     """Schema for updating a transaction."""
 
-    amount: Decimal | None = Field(None, gt=0, description="Transaction amount")
+    amount: Decimal | int | str | None = Field(None, description="Transaction amount")
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID | None = Field(None, description="Category ID")
+    category_id: UUID | str | None = Field(None, description="Category ID (UUID or name)")
     transaction_date: datetime | None = Field(None, description="Transaction date")
 
     model_config = default_config()

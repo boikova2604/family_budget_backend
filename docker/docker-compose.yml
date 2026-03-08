@@ -5,7 +5,50 @@ networks:
   web:
     driver: bridge
 
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
 services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres_family_budget
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - web
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis_family_budget
+    command: redis-server --requirepass ${REDIS_PASSWORD:-password}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - web
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   traefik:
     image: traefik:v3.2
     container_name: traefik_family_budget
@@ -31,18 +74,27 @@ services:
       context: ../
       dockerfile: docker/Dockerfile
     container_name: fastapi_app_uv
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     expose:
       - "8001"
     ports:
       - "8001:8001"
     environment:
-      - POSTGRES_URL=postgresql+asyncpg://postgres:Fh[fyutkmcr1978@postgres18.nigger.solutions/postgres
-      - REDIS_HOST=redis.nigger.solutions
-      - REDIS_PASSWORD=Fh[fyutkmcr1978
+      - POSTGRES_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-password}
       - REDIS_PORT=6379
-      - REDIS_DB=9
-      - JWT_SECRET=knl2kfj02ed9sd10w19e1k
-      - JWT_ALG=HS256
+      - REDIS_DB=${REDIS_DB:-0}
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production-min-32-chars}
+      - JWT_ALG=${JWT_ALG:-HS256}
+      - ACCESS_TTL_SECONDS=${ACCESS_TTL_SECONDS:-900}
+      - FRONTEND_ORIGIN=${FRONTEND_ORIGIN:-http://localhost:5173}
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      - EMAIL_ENABLED=${EMAIL_ENABLED:-false}
     networks:
       - web
     restart: unless-stopped

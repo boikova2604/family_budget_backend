@@ -1,6 +1,7 @@
 """Business logic actions for Transaction operations."""
 
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -26,19 +27,7 @@ logger = get_logger(__name__)
 async def _create_transaction(
     body: TransactionCreate, user_id: UUID, session: AsyncSession
 ) -> TransactionResponse:
-    """Create a new transaction.
-
-    Args:
-        body: Transaction creation data
-        user_id: ID of the user creating the transaction
-        session: Database session
-
-    Returns:
-        Created transaction response
-
-    Raises:
-        HTTPException: If user or category not found
-    """
+    """Create a new transaction."""
     user_dal = UserDAL(session=session)
     user = await user_dal.get_user_by_id(user_id)
     if not user:
@@ -46,43 +35,8 @@ async def _create_transaction(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
         )
 
-    # Parse and convert amount
-    try:
-        if isinstance(body.amount, str):
-            amount = Decimal(body.amount)
-        elif isinstance(body.amount, (int, float)):
-            amount = Decimal(str(body.amount))
-        else:
-            amount = body.amount
-        
-        if amount <= 0:
-            raise ValueError("Amount must be positive")
-    except (ValueError, TypeError) as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid amount: {str(e)}"
-        )
-
-    # Resolve category_id: if it's a string, treat as name; if UUID-like, treat as ID
     category_dal = CategoryDAL(session=session)
-    category_id: UUID
-    
-    if isinstance(body.category_id, UUID):
-        category_id = body.category_id
-    else:
-        # Try to find category by name
-        category = await category_dal.get_category_by_name(
-            name=str(body.category_id), user_id=user_id
-        )
-        if not category:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Category '{body.category_id}' not found",
-            )
-        category_id = category.id
-
-    # Verify category exists and belongs to user
-    category = await category_dal.get_category_by_id(category_id, user_id)
+    category = await category_dal.get_category_by_id(body.category_id, user_id)
     if not category:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
@@ -90,8 +44,8 @@ async def _create_transaction(
 
     transaction_dal = TransactionDAL(session=session)
     transaction = await transaction_dal.create_transaction(
-        amount=amount,
-        category_id=category_id,
+        amount=body.amount,
+        category_id=body.category_id,
         user_id=user_id,
         description=body.description,
         transaction_date=body.transaction_date,
@@ -118,16 +72,7 @@ async def _get_transactions(
     session: AsyncSession,
     filters: TransactionFilter | None = None,
 ) -> TransactionListResponse:
-    """Get transactions for the user with optional filters.
-
-    Args:
-        user_id: User ID
-        session: Database session
-        filters: Optional filters for transactions
-
-    Returns:
-        List of transactions with pagination info
-    """
+    """Get transactions for the user with optional filters."""
     transaction_dal = TransactionDAL(session=session)
 
     if filters:
@@ -176,19 +121,7 @@ async def _get_transactions(
 async def _get_transaction_by_id(
     transaction_id: UUID, user_id: UUID, session: AsyncSession
 ) -> TransactionResponse:
-    """Get a transaction by ID.
-
-    Args:
-        transaction_id: Transaction ID
-        user_id: User ID to verify ownership
-        session: Database session
-
-    Returns:
-        Transaction response
-
-    Raises:
-        HTTPException: If transaction not found
-    """
+    """Get a transaction by ID."""
     transaction_dal = TransactionDAL(session=session)
     transaction = await transaction_dal.get_transaction_by_id(transaction_id, user_id)
 
@@ -213,59 +146,10 @@ async def _update_transaction(
     user_id: UUID,
     session: AsyncSession,
 ) -> TransactionResponse:
-    """Update a transaction.
-
-    Args:
-        transaction_id: Transaction ID
-        body: Transaction update data
-        user_id: User ID to verify ownership
-        session: Database session
-
-    Returns:
-        Updated transaction response
-
-    Raises:
-        HTTPException: If transaction or category not found
-    """
-    # Parse and convert amount if provided
-    amount: Decimal | None = None
-    if body.amount is not None:
-        try:
-            if isinstance(body.amount, str):
-                amount = Decimal(body.amount)
-            elif isinstance(body.amount, (int, float)):
-                amount = Decimal(str(body.amount))
-            else:
-                amount = body.amount
-            
-            if amount <= 0:
-                raise ValueError("Amount must be positive")
-        except (ValueError, TypeError) as e:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Invalid amount: {str(e)}"
-            )
-
-    # Resolve category_id if provided: if it's a string, treat as name; if UUID-like, treat as ID
-    category_id: UUID | None = None
+    """Update a transaction."""
     if body.category_id:
         category_dal = CategoryDAL(session=session)
-        if isinstance(body.category_id, UUID):
-            category_id = body.category_id
-        else:
-            # Try to find category by name
-            category = await category_dal.get_category_by_name(
-                name=str(body.category_id), user_id=user_id
-            )
-            if not category:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Category '{body.category_id}' not found",
-                )
-            category_id = category.id
-
-        # Verify category exists and belongs to user
-        category = await category_dal.get_category_by_id(category_id, user_id)
+        category = await category_dal.get_category_by_id(body.category_id, user_id)
         if not category:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
@@ -275,9 +159,9 @@ async def _update_transaction(
     transaction = await transaction_dal.update_transaction(
         transaction_id=transaction_id,
         user_id=user_id,
-        amount=amount,
+        amount=body.amount,
         description=body.description,
-        category_id=category_id,
+        category_id=body.category_id,
         transaction_date=body.transaction_date,
     )
 
@@ -299,16 +183,7 @@ async def _update_transaction(
 async def _delete_transaction(
     transaction_id: UUID, user_id: UUID, session: AsyncSession
 ) -> None:
-    """Delete a transaction.
-
-    Args:
-        transaction_id: Transaction ID
-        user_id: User ID to verify ownership
-        session: Database session
-
-    Raises:
-        HTTPException: If transaction not found
-    """
+    """Delete a transaction."""
     transaction_dal = TransactionDAL(session=session)
     deleted = await transaction_dal.delete_transaction(transaction_id, user_id)
 
@@ -324,17 +199,7 @@ async def _get_transaction_summary(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
 ) -> TransactionSummaryResponse:
-    """Get transaction summary (income, expense, balance).
-
-    Args:
-        user_id: User ID
-        session: Database session
-        start_date: Optional start date filter
-        end_date: Optional end date filter
-
-    Returns:
-        Transaction summary response
-    """
+    """Get transaction summary (income, expense, balance)."""
     transaction_dal = TransactionDAL(session=session)
     summary = await transaction_dal.get_transaction_summary(
         user_id=user_id, start_date=start_date, end_date=end_date

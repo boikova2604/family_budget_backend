@@ -13,16 +13,23 @@ from pydantic_config import default_config
 class TransactionCreate(BaseModel):
     """Schema for creating a new transaction."""
 
-    amount: Decimal | int | str = Field(
-        ..., description="Transaction amount (must be positive)"
+    amount: Decimal = Field(
+        ..., gt=0, description="Transaction amount (must be positive)"
     )
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID | str = Field(
-        ..., description="Category ID (UUID or name)"
-    )
+    category_id: UUID = Field(..., description="Category ID")
     transaction_date: datetime | None = Field(
         None, description="Transaction date (defaults to now)"
     )
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def coerce_amount(cls, v: object) -> Decimal:
+        if isinstance(v, str):
+            return Decimal(v)
+        if isinstance(v, (int, float)):
+            return Decimal(str(v))
+        return v  # type: ignore[return-value]
 
     model_config = default_config()
 
@@ -30,10 +37,21 @@ class TransactionCreate(BaseModel):
 class TransactionUpdate(BaseModel):
     """Schema for updating a transaction."""
 
-    amount: Decimal | int | str | None = Field(None, description="Transaction amount")
+    amount: Decimal | None = Field(None, gt=0, description="Transaction amount")
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID | str | None = Field(None, description="Category ID (UUID or name)")
+    category_id: UUID | None = Field(None, description="Category ID")
     transaction_date: datetime | None = Field(None, description="Transaction date")
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def coerce_amount(cls, v: object) -> Decimal | None:
+        if v is None:
+            return None
+        if isinstance(v, str):
+            return Decimal(v)
+        if isinstance(v, (int, float)):
+            return Decimal(str(v))
+        return v  # type: ignore[return-value]
 
     model_config = default_config()
 

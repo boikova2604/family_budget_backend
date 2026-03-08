@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from config import cors_cfg, jwt_cfg
 from midleware.error_handler import ErrorHandlerMiddleware
@@ -51,6 +53,24 @@ class App:
             allow_headers=list(cors_cfg.allow_headers),
         )
         self._register_routers()
+        self._register_exception_handlers()
+
+    def _register_exception_handlers(self) -> None:
+        @self._app.exception_handler(RequestValidationError)
+        async def validation_exception_handler(
+            request: Request, exc: RequestValidationError
+        ) -> JSONResponse:
+            logger.warning(
+                "Validation error on %s %s: %s | body=%s",
+                request.method,
+                request.url.path,
+                exc.errors(),
+                exc.body,
+            )
+            return JSONResponse(
+                status_code=422,
+                content={"detail": exc.errors()},
+            )
 
     def _register_routers(self) -> None:
         for router, prefix, tags in Router.routers:

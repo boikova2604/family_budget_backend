@@ -24,6 +24,32 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+async def _resolve_category(
+    raw_id: str, user_id: UUID, session: AsyncSession
+) -> UUID:
+    """Resolve category_id string to UUID — accepts UUID or category name."""
+    category_dal = CategoryDAL(session=session)
+
+    # Try UUID first
+    try:
+        cat_uuid = UUID(raw_id)
+        category = await category_dal.get_category_by_id(cat_uuid, user_id)
+        if category:
+            return cat_uuid
+    except ValueError:
+        pass
+
+    # Fall back to name lookup
+    category = await category_dal.get_category_by_name(name=raw_id, user_id=user_id)
+    if category:
+        return category.id
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Category '{raw_id}' not found",
+    )
+
+
 async def _create_transaction(
     body: TransactionCreate, user_id: UUID, session: AsyncSession
 ) -> TransactionResponse:
@@ -35,17 +61,12 @@ async def _create_transaction(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
         )
 
-    category_dal = CategoryDAL(session=session)
-    category = await category_dal.get_category_by_id(body.category_id, user_id)
-    if not category:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
-        )
+    category_id = await _resolve_category(body.category_id, user_id, session)
 
     transaction_dal = TransactionDAL(session=session)
     transaction = await transaction_dal.create_transaction(
         amount=body.amount,
-        category_id=body.category_id,
+        category_id=category_id,
         user_id=user_id,
         description=body.description,
         transaction_date=body.transaction_date,
@@ -147,13 +168,11 @@ async def _update_transaction(
     session: AsyncSession,
 ) -> TransactionResponse:
     """Update a transaction."""
+    resolved_category_id: UUID | None = None
     if body.category_id:
-        category_dal = CategoryDAL(session=session)
-        category = await category_dal.get_category_by_id(body.category_id, user_id)
-        if not category:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
-            )
+        resolved_category_id = await _resolve_category(
+            body.category_id, user_id, session
+        )
 
     transaction_dal = TransactionDAL(session=session)
     transaction = await transaction_dal.update_transaction(
@@ -161,7 +180,7 @@ async def _update_transaction(
         user_id=user_id,
         amount=body.amount,
         description=body.description,
-        category_id=body.category_id,
+        category_id=resolved_category_id,
         transaction_date=body.transaction_date,
     )
 

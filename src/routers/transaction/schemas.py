@@ -17,7 +17,7 @@ class TransactionCreate(BaseModel):
         ..., gt=0, description="Transaction amount (must be positive)"
     )
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID = Field(..., description="Category ID")
+    category_id: str = Field(..., description="Category ID (UUID) or category name")
     transaction_date: datetime | None = Field(
         None, description="Transaction date (defaults to now)"
     )
@@ -39,7 +39,7 @@ class TransactionUpdate(BaseModel):
 
     amount: Decimal | None = Field(None, gt=0, description="Transaction amount")
     description: str | None = Field(None, description="Transaction description")
-    category_id: UUID | None = Field(None, description="Category ID")
+    category_id: str | None = Field(None, description="Category ID (UUID) or category name")
     transaction_date: datetime | None = Field(None, description="Transaction date")
 
     @field_validator("amount", mode="before")

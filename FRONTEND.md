@@ -335,14 +335,14 @@ Cookies `access_token` и `refresh_token` устанавливаются в от
 ```json
 {
   "amount": "150.50",
-  "category_id": "uuid",
+  "category_id": "Продукты",
   "description": "Продукты в магазине",
   "transaction_date": "2025-03-07T12:00:00Z"
 }
 ```
 
 - `amount` — обязательный, строго положительное число (строка или число)
-- `category_id` — обязательный UUID
+- `category_id` — обязательный, **UUID** или **название категории** (строка, например `"Зарплата"`)
 - `description` — необязательный
 - `transaction_date` — необязательный, ISO 8601; по умолчанию — текущее время
 
@@ -433,11 +433,13 @@ Cookies `access_token` и `refresh_token` устанавливаются в от
 ```json
 {
   "amount": "200.00",
-  "category_id": "uuid",
+  "category_id": "Продукты",
   "description": "Обновлённое описание",
   "transaction_date": "2025-03-08T10:00:00Z"
 }
 ```
+
+- `category_id` — UUID или название категории (строка)
 
 **Response 200:** объект транзакции.
 
@@ -446,6 +448,134 @@ Cookies `access_token` и `refresh_token` устанавливаются в от
 #### DELETE `/api/transaction/{transaction_id}`
 
 Удалить транзакцию.
+
+**Response 204:** без тела.
+
+---
+
+### Кредиты (Loans)
+
+Все эндпоинты требуют аутентификации (access cookie).
+
+#### GET `/api/loan/`
+
+Список кредитов пользователя.
+
+**Response 200:**
+```json
+{
+  "loans": [
+    {
+      "id": "uuid",
+      "name": "Ипотека",
+      "total_amount": "3000000.00",
+      "remaining_amount": "2450000.00",
+      "monthly_payment": "32500.00",
+      "interest_rate": "12.50",
+      "start_date": "2023-01-15",
+      "end_date": null,
+      "user_id": "uuid"
+    }
+  ],
+  "total": 1
+}
+```
+
+---
+
+#### POST `/api/loan/`
+
+Создать кредит.
+
+**Request:**
+```json
+{
+  "name": "Автокредит",
+  "total_amount": "1500000",
+  "remaining_amount": "1500000",
+  "monthly_payment": "25000",
+  "interest_rate": "15.0",
+  "start_date": "2025-06-01",
+  "end_date": "2030-06-01"
+}
+```
+
+- `name` — обязательный, 1–200 символов
+- `total_amount` — обязательный, строка или число > 0
+- `remaining_amount` — обязательный, строка или число ≥ 0
+- `monthly_payment` — обязательный, строка или число > 0
+- `interest_rate` — обязательный, строка или число ≥ 0
+- `start_date` — обязательный, `YYYY-MM-DD`
+- `end_date` — необязательный, `YYYY-MM-DD`
+
+**Response 201:** объект кредита (как в списке).
+
+---
+
+#### DELETE `/api/loan/{loan_id}`
+
+Удалить кредит.
+
+**Response 204:** без тела.
+
+---
+
+### Вклады (Deposits)
+
+Все эндпоинты требуют аутентификации (access cookie).
+
+#### GET `/api/deposit/`
+
+Список вкладов пользователя.
+
+**Response 200:**
+```json
+{
+  "deposits": [
+    {
+      "id": "uuid",
+      "name": "Накопительный счёт",
+      "amount": "125000.00",
+      "interest_rate": "8.50",
+      "start_date": "2024-01-01",
+      "end_date": null,
+      "user_id": "uuid"
+    }
+  ],
+  "total": 1
+}
+```
+
+---
+
+#### POST `/api/deposit/`
+
+Создать вклад.
+
+**Request:**
+```json
+{
+  "name": "Сберегательный",
+  "amount": "500000",
+  "interest_rate": "10.0",
+  "start_date": "2025-03-01",
+  "end_date": "2026-03-01"
+}
+```
+
+- `name` — обязательный, 1–200 символов
+- `amount` — обязательный, строка или число > 0
+- `interest_rate` — обязательный, строка или число ≥ 0
+- `start_date` — обязательный, `YYYY-MM-DD`
+- `end_date` — необязательный, `YYYY-MM-DD`
+
+**Response 201:** объект вклада (как в списке).
+
+---
+
+#### DELETE `/api/deposit/{deposit_id}`
+
+Удалить вклад.
 
 **Response 204:** без тела.
 

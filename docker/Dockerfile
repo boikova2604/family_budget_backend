@@ -60,13 +60,20 @@ RUN groupadd -g 10001 app && \
 COPY --from=builder --link --chown=10001:10001 /app/.venv /app/.venv
 COPY --from=builder --link --chown=10001:10001 /app/src /app/src
 
+# Create entrypoint script inline to avoid Windows CRLF issues
+RUN printf '#!/bin/sh\nset -e\necho "Running database migrations..."\npython src/scripts/migrate.py upgrade head\necho "Starting application..."\nexec "$@"\n' > /app/entrypoint.sh && \
+    chmod +x /app/entrypoint.sh && \
+    chown 10001:10001 /app/entrypoint.sh
+
 USER app:app
 
-EXPOSE 8001
+EXPOSE 8000
+
+ENTRYPOINT ["/app/entrypoint.sh"]
 
 CMD ["uvicorn", "src.main:app", \
      "--host", "0.0.0.0", \
-     "--port", "8001", \
+     "--port", "8000", \
      "--workers", "1", \
      "--loop", "uvloop", \
      "--http", "httptools", \

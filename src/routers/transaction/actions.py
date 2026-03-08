@@ -8,8 +8,10 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import app_cfg
+from routers.auth.actions import DEFAULT_CATEGORIES
 from routers.auth.dal import UserDAL
 from routers.category.dal import CategoryDAL
+from routers.category.enums import CategoryType
 from routers.transaction.dal import TransactionDAL
 from routers.transaction.schemas import (
     TransactionCreate,
@@ -22,6 +24,20 @@ from routers.transaction.schemas import (
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+async def _ensure_default_categories(
+    user_id: UUID, session: AsyncSession
+) -> None:
+    """Create default categories for user if they have none yet."""
+    category_dal = CategoryDAL(session=session)
+    count = await category_dal.count_categories_by_user(user_id)
+    if count > 0:
+        return
+    for name, cat_type in DEFAULT_CATEGORIES:
+        await category_dal.create_category(
+            name=name, category_type=cat_type, user_id=user_id
+        )
 
 
 async def _resolve_category(
@@ -40,6 +56,12 @@ async def _resolve_category(
         pass
 
     # Fall back to name lookup
+    category = await category_dal.get_category_by_name(name=raw_id, user_id=user_id)
+    if category:
+        return category.id
+
+    # Auto-provision default categories for legacy users and retry
+    await _ensure_default_categories(user_id, session)
     category = await category_dal.get_category_by_name(name=raw_id, user_id=user_id)
     if category:
         return category.id

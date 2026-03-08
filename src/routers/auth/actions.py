@@ -19,9 +19,30 @@ from services.email.sender import (
     email_service,
 )
 from services.redis.rediska import redis_manager
+from routers.category.enums import CategoryType
 from utils.logger import get_logger
 
 from .dal import UserDAL
+
+DEFAULT_CATEGORIES: list[tuple[str, CategoryType]] = [
+    # Доходы
+    ("Зарплата", CategoryType.INCOME),
+    ("Фриланс", CategoryType.INCOME),
+    ("Подарки", CategoryType.INCOME),
+    ("Инвестиции", CategoryType.INCOME),
+    ("Другой доход", CategoryType.INCOME),
+    # Расходы
+    ("Продукты", CategoryType.EXPENSE),
+    ("Транспорт", CategoryType.EXPENSE),
+    ("Жильё", CategoryType.EXPENSE),
+    ("Коммунальные", CategoryType.EXPENSE),
+    ("Здоровье", CategoryType.EXPENSE),
+    ("Развлечения", CategoryType.EXPENSE),
+    ("Одежда", CategoryType.EXPENSE),
+    ("Образование", CategoryType.EXPENSE),
+    ("Рестораны", CategoryType.EXPENSE),
+    ("Другой расход", CategoryType.EXPENSE),
+]
 from .schemas import (
     ChangePassword,
     MessageResponse,
@@ -57,6 +78,15 @@ async def _sign_up(body: SingUp, session: AsyncSession) -> SingUpResponse:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Something get wrong.",
+        )
+
+    # Создаём дефолтные категории для нового пользователя
+    from routers.category.dal import CategoryDAL
+
+    category_dal = CategoryDAL(session=session)
+    for name, cat_type in DEFAULT_CATEGORIES:
+        await category_dal.create_category(
+            name=name, category_type=cat_type, user_id=user.id
         )
 
     # Создаём access и refresh токены

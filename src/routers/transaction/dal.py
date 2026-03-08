@@ -107,8 +107,10 @@ class TransactionDAL:
         if max_amount is not None:
             query = query.where(Transaction.amount <= max_amount)
 
-        query = query.order_by(Transaction.transaction_date.desc()).limit(limit).offset(
-            offset
+        query = (
+            query.order_by(Transaction.transaction_date.desc())
+            .limit(limit)
+            .offset(offset)
         )
         result = await self.session.execute(query)
         return list(result.scalars().all())
@@ -152,9 +154,7 @@ class TransactionDAL:
 
         result = await self.session.execute(
             update(Transaction)
-            .where(
-                Transaction.id == transaction_id, Transaction.user_id == user_id
-            )
+            .where(Transaction.id == transaction_id, Transaction.user_id == user_id)
             .values(**update_values)
             .returning(Transaction)
         )

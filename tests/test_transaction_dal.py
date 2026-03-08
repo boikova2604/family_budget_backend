@@ -1,8 +1,7 @@
 """Tests for Transaction DAL module."""
 
-from datetime import UTC, datetime
 from decimal import Decimal
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
@@ -181,4 +180,3 @@ class TestTransactionDAL:
 
         # Assert
         assert result == 5
-

@@ -35,7 +35,9 @@ class TestTransactionRouter:
         )
 
     @pytest.mark.asyncio
-    async def test_create_transaction_endpoint(self, client, mock_user_id, mock_transaction_response):
+    async def test_create_transaction_endpoint(
+        self, client, mock_user_id, mock_transaction_response
+    ):
         """Test POST /api/transaction/ endpoint."""
         with patch(
             "routers.transaction.router.get_current_user",
@@ -66,7 +68,9 @@ class TestTransactionRouter:
         """Test GET /api/transaction/ endpoint."""
         from routers.transaction.schemas import TransactionListResponse
 
-        mock_response = TransactionListResponse(transactions=[], total=0, limit=100, offset=0)
+        mock_response = TransactionListResponse(
+            transactions=[], total=0, limit=100, offset=0
+        )
 
         with patch(
             "routers.transaction.router.get_current_user",
@@ -117,7 +121,9 @@ class TestTransactionRouter:
                 mock_summary.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_get_transaction_by_id_endpoint(self, client, mock_user_id, mock_transaction_response):
+    async def test_get_transaction_by_id_endpoint(
+        self, client, mock_user_id, mock_transaction_response
+    ):
         """Test GET /api/transaction/{transaction_id} endpoint."""
         transaction_id = uuid4()
 

@@ -6,12 +6,11 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from routers.auth.dal import UserDAL
+from routers.auth.models import User  # noqa: F401
+from routers.auth.schemas import SingIn, SingUp
 from routers.category.models import Category  # noqa: F401
 from routers.transaction.models import Transaction  # noqa: F401
-from routers.auth.models import User  # noqa: F401
-
-from routers.auth.dal import UserDAL
-from routers.auth.schemas import SingIn, SingUp
 
 
 @pytest.fixture

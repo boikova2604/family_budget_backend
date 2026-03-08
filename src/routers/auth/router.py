@@ -23,6 +23,7 @@ from utils.cookies import (
 )
 from utils.rate_limit import rate_limit
 from utils.responses import api_responses
+
 from .actions import _refresh_token, _sign_in, _sign_up, _verify_email
 from .dal import UserDAL
 from .schemas import (
@@ -142,7 +143,9 @@ async def refresh(session: DbSession, request: Request, response: Response) -> d
     if not refresh_cookie:
         clear_access_cookie(response)
         clear_refresh_cookie(response)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing refresh token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing refresh token"
+        )
 
     try:
         token_data = await verify_refresh_token(refresh_cookie)
@@ -150,7 +153,9 @@ async def refresh(session: DbSession, request: Request, response: Response) -> d
     except Exception:
         clear_access_cookie(response)
         clear_refresh_cookie(response)
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token"
+        )
 
     # Issue new tokens and rotate
     access_token = create_access_token(data={"sub": user_id})
@@ -212,7 +217,9 @@ async def me(session: DbSession, request: Request) -> dict:
     # Parse to UUID for DAL
     user = await UserDAL(session).get_user_by_id(user_id=_UUID(user_id))  # type: ignore[arg-type]
     if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
+        )
     return {
         "id": str(user.id),
         "email": user.email,

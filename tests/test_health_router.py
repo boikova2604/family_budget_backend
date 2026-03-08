@@ -3,7 +3,6 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from fastapi import status
 
 from routers.health.router import (
     health_check,
@@ -61,11 +60,12 @@ class TestHealthCheckRedis:
         mock_redis.aget = AsyncMock(return_value=None)
         mock_redis.aset = AsyncMock()
 
-        with patch(
-            "routers.health.router.redis_manager", mock_redis, create=True
-        ), patch.dict(
-            "sys.modules",
-            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        with (
+            patch("routers.health.router.redis_manager", mock_redis, create=True),
+            patch.dict(
+                "sys.modules",
+                {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+            ),
         ):
             result = await health_check_redis()
 
@@ -142,4 +142,3 @@ class TestHealthCheckFull:
 
         assert "redis" in result.message.lower()
         assert "unhealthy" in result.message.lower()
-

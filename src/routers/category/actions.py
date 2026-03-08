@@ -5,7 +5,6 @@ from uuid import UUID
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from config import app_cfg
 from routers.auth.dal import UserDAL
 from routers.category.dal import CategoryDAL
 from routers.category.schemas import (
@@ -209,4 +208,3 @@ async def _delete_category(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
         )
-

@@ -1,6 +1,6 @@
 """Tests for error handler middleware."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import Request, status
@@ -91,4 +91,3 @@ class TestErrorHandlerMiddleware:
         with patch("midleware.error_handler.logger") as mock_logger:
             await middleware.dispatch(request, call_next)
             mock_logger.error.assert_called_once()
-

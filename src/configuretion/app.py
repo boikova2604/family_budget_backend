@@ -38,10 +38,10 @@ class App:
         )
         # Error handler middleware - must be first to catch all errors
         self._app.add_middleware(ErrorHandlerMiddleware)
-        
+
         # Database session middleware - must be after error handler
         self._app.add_middleware(DBSessionMiddleware)
-        
+
         # CORS with credentials for SPA
         self._app.add_middleware(
             CORSMiddleware,

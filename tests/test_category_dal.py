@@ -1,6 +1,6 @@
 """Tests for Category DAL module."""
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
@@ -181,4 +181,3 @@ class TestCategoryDAL:
 
         # Assert
         assert result is False
-

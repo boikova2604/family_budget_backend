@@ -142,11 +142,11 @@ class TestCategoryActions:
             ),
         ]
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
-            mock_category_dal.get_categories_by_user = AsyncMock(return_value=categories)
+            mock_category_dal.get_categories_by_user = AsyncMock(
+                return_value=categories
+            )
             mock_category_dal_class.return_value = mock_category_dal
 
             # Act
@@ -170,9 +170,7 @@ class TestCategoryActions:
             user_id=user_id,
         )
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.get_category_by_id = AsyncMock(return_value=category)
             mock_category_dal_class.return_value = mock_category_dal
@@ -191,9 +189,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.get_category_by_id = AsyncMock(return_value=None)
             mock_category_dal_class.return_value = mock_category_dal
@@ -219,9 +215,7 @@ class TestCategoryActions:
             user_id=user_id,
         )
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.update_category = AsyncMock(return_value=updated_category)
             mock_category_dal_class.return_value = mock_category_dal
@@ -240,9 +234,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.delete_category = AsyncMock(return_value=True)
             mock_category_dal_class.return_value = mock_category_dal
@@ -262,9 +254,7 @@ class TestCategoryActions:
         category_id = uuid4()
         user_id = uuid4()
 
-        with patch(
-            "routers.category.actions.CategoryDAL"
-        ) as mock_category_dal_class:
+        with patch("routers.category.actions.CategoryDAL") as mock_category_dal_class:
             mock_category_dal = AsyncMock()
             mock_category_dal.delete_category = AsyncMock(return_value=False)
             mock_category_dal_class.return_value = mock_category_dal
@@ -274,4 +264,3 @@ class TestCategoryActions:
                 await _delete_category(category_id, user_id, mock_session)
 
             assert exc_info.value.status_code == status.HTTP_404_NOT_FOUND
-

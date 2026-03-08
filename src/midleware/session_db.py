@@ -30,7 +30,7 @@ class DBSessionMiddleware(BaseHTTPMiddleware):
             # Set search_path to budget schema for this session
             # This is a session-level setting, no commit needed
             await session.execute(text("SET search_path TO budget, public"))
-            
+
             # Добавляем сессию в state запроса для доступа в handlers
             request.state.db = session
 

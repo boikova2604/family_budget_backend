@@ -38,6 +38,7 @@ class TestCreateRefreshToken:
 
     def test_contains_refresh_type(self):
         import jwt
+
         from config import jwt_cfg
 
         token = create_refresh_token(data={"sub": "user123"})
@@ -49,6 +50,7 @@ class TestCreateRefreshToken:
 
     def test_each_token_unique_jti(self):
         import jwt
+
         from config import jwt_cfg
 
         t1 = create_refresh_token(data={"sub": "user123"})
@@ -119,7 +121,9 @@ class TestVerifyToken:
         token = create_access_token(data={"sub": "user123"})
 
         with patch("security.security.redis_manager") as mock_redis:
-            mock_redis.aget = AsyncMock(return_value=b"wrong_hash_bytes_here_1234567890")
+            mock_redis.aget = AsyncMock(
+                return_value=b"wrong_hash_bytes_here_1234567890"
+            )
 
             with pytest.raises(HTTPException):
                 await verify_token(token)

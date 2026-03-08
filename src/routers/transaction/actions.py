@@ -1,7 +1,6 @@
 """Business logic actions for Transaction operations."""
 
 from datetime import datetime
-from decimal import Decimal
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -117,9 +116,7 @@ async def _get_transactions(
         limit = filters.limit
         offset = filters.offset
     else:
-        transactions = await transaction_dal.get_transactions_by_user(
-            user_id=user_id
-        )
+        transactions = await transaction_dal.get_transactions_by_user(user_id=user_id)
         total = await transaction_dal.count_transactions_by_user(user_id=user_id)
         limit = app_cfg.default_page_limit
         offset = 0
@@ -159,9 +156,7 @@ async def _get_transaction_by_id(
         HTTPException: If transaction not found
     """
     transaction_dal = TransactionDAL(session=session)
-    transaction = await transaction_dal.get_transaction_by_id(
-        transaction_id, user_id
-    )
+    transaction = await transaction_dal.get_transaction_by_id(transaction_id, user_id)
 
     if not transaction:
         raise HTTPException(
@@ -283,4 +278,3 @@ async def _get_transaction_summary(
         period_start=start_date,
         period_end=end_date,
     )
-

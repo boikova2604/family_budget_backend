@@ -11,8 +11,8 @@ async def rate_limit(key: str, limit: int, window_seconds: int) -> None:
     # Use Redis pipeline for atomicity (approximate)
     current = await redis_manager.aget(key)
     count = (
-        int.from_bytes(current, "big") 
-        if current and isinstance(current, (bytes, bytearray)) 
+        int.from_bytes(current, "big")
+        if current and isinstance(current, (bytes, bytearray))
         else 0
     )
     if count >= limit:

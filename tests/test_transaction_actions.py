@@ -19,7 +19,11 @@ from routers.transaction.actions import (
     _update_transaction,
 )
 from routers.transaction.models import Transaction
-from routers.transaction.schemas import TransactionCreate, TransactionFilter, TransactionUpdate
+from routers.transaction.schemas import (
+    TransactionCreate,
+    TransactionFilter,
+    TransactionUpdate,
+)
 
 
 class TestTransactionActions:
@@ -182,9 +186,7 @@ class TestTransactionActions:
         # Arrange
         user_id = uuid4()
         category_id = uuid4()
-        filters = TransactionFilter(
-            category_id=category_id, limit=50, offset=0
-        )
+        filters = TransactionFilter(category_id=category_id, limit=50, offset=0)
 
         transactions = [
             Transaction(
@@ -405,4 +407,3 @@ class TestTransactionActions:
             assert result.total_income == Decimal("1000.00")
             assert result.total_expense == Decimal("500.00")
             assert result.balance == Decimal("500.00")
-

@@ -146,9 +146,7 @@ class TestTransactionListResponse:
     """Test cases for TransactionListResponse schema."""
 
     def test_empty_list(self):
-        data = TransactionListResponse(
-            transactions=[], total=0, limit=100, offset=0
-        )
+        data = TransactionListResponse(transactions=[], total=0, limit=100, offset=0)
         assert data.transactions == []
         assert data.total == 0
 

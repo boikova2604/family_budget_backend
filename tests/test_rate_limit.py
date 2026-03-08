@@ -70,6 +70,4 @@ class TestRateLimit:
             await rate_limit("rl:test", limit=5, window_seconds=120)
 
             expected_new = (3).to_bytes(4, "big")
-            mock_redis.aset.assert_called_once_with(
-                "rl:test", expected_new, expire=120
-            )
+            mock_redis.aset.assert_called_once_with("rl:test", expected_new, expire=120)

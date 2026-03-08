@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from sqlalchemy import select, update, delete, func
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from routers.category.enums import CategoryType
@@ -178,4 +178,3 @@ class CategoryDAL:
             query = query.where(Category.category_type == category_type)
         result = await self.session.execute(query)
         return result.scalar_one() or 0
-

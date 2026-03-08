@@ -13,10 +13,14 @@ from pydantic_config import default_config
 class TransactionCreate(BaseModel):
     """Schema for creating a new transaction."""
 
-    amount: Decimal = Field(..., gt=0, description="Transaction amount (must be positive)")
+    amount: Decimal = Field(
+        ..., gt=0, description="Transaction amount (must be positive)"
+    )
     description: str | None = Field(None, description="Transaction description")
     category_id: UUID = Field(..., description="Category ID")
-    transaction_date: datetime | None = Field(None, description="Transaction date (defaults to now)")
+    transaction_date: datetime | None = Field(
+        None, description="Transaction date (defaults to now)"
+    )
 
     model_config = default_config()
 
@@ -83,4 +87,3 @@ class TransactionSummaryResponse(BaseModel):
     period_end: datetime | None
 
     model_config = default_config()
-

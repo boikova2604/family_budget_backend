@@ -22,7 +22,9 @@ class TestAuthRouter:
             access_token="access_token",
             refresh_token="refresh_token",
         )
-        with patch("routers.auth.router._sign_up", new_callable=AsyncMock) as mock_sign_up:
+        with patch(
+            "routers.auth.router._sign_up", new_callable=AsyncMock
+        ) as mock_sign_up:
             mock_sign_up.return_value = mock_response
 
             response = client.post(
@@ -52,7 +54,9 @@ class TestAuthRouter:
         )
         with (
             patch("routers.auth.router.rate_limit", new_callable=AsyncMock),
-            patch("routers.auth.router._sign_in", new_callable=AsyncMock) as mock_sign_in,
+            patch(
+                "routers.auth.router._sign_in", new_callable=AsyncMock
+            ) as mock_sign_in,
         ):
             mock_sign_in.return_value = mock_tokens
 
@@ -77,7 +81,9 @@ class TestAuthRouter:
         )
         with (
             patch("routers.auth.router.rate_limit", new_callable=AsyncMock),
-            patch("routers.auth.router._sign_in", new_callable=AsyncMock) as mock_sign_in,
+            patch(
+                "routers.auth.router._sign_in", new_callable=AsyncMock
+            ) as mock_sign_in,
         ):
             mock_sign_in.return_value = mock_tokens
 
@@ -102,7 +108,9 @@ class TestAuthRouter:
     async def test_me_endpoint_success(self, client):
         """Test GET /api/auth/me endpoint returns user profile."""
         user_id = str(uuid4())
-        with patch("dependencies.get_current_user", new_callable=AsyncMock) as mock_get_user:
+        with patch(
+            "dependencies.get_current_user", new_callable=AsyncMock
+        ) as mock_get_user:
             mock_get_user.return_value = user_id
             with patch("routers.auth.router.UserDAL") as mock_dal_class:
                 mock_user = type("User", (), {})()

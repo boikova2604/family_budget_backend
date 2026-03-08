@@ -1,13 +1,13 @@
 """Tests for Category router endpoints."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import pytest
 from fastapi import status
 
 from routers.category.enums import CategoryType
-from routers.category.schemas import CategoryCreate, CategoryResponse
+from routers.category.schemas import CategoryResponse
 
 
 class TestCategoryRouter:
@@ -32,7 +32,9 @@ class TestCategoryRouter:
         )
 
     @pytest.mark.asyncio
-    async def test_create_category_endpoint(self, client, mock_user_id, mock_category_response):
+    async def test_create_category_endpoint(
+        self, client, mock_user_id, mock_category_response
+    ):
         """Test POST /api/category/ endpoint."""
         with patch(
             "routers.category.routers.get_current_user",
@@ -84,7 +86,9 @@ class TestCategoryRouter:
                 mock_get.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_get_category_by_id_endpoint(self, client, mock_user_id, mock_category_response):
+    async def test_get_category_by_id_endpoint(
+        self, client, mock_user_id, mock_category_response
+    ):
         """Test GET /api/category/{category_id} endpoint."""
         category_id = uuid4()
 
@@ -108,7 +112,9 @@ class TestCategoryRouter:
                 mock_get.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_update_category_endpoint(self, client, mock_user_id, mock_category_response):
+    async def test_update_category_endpoint(
+        self, client, mock_user_id, mock_category_response
+    ):
         """Test PUT /api/category/{category_id} endpoint."""
         category_id = uuid4()
         updated_category = CategoryResponse(

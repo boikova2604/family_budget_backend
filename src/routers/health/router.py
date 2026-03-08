@@ -35,7 +35,7 @@ async def health_check_db(session: DbSession) -> SuccessResponse:
         await session.execute(text("SELECT 1"))
         await session.commit()
         return SuccessResponse(message="Database connection is healthy")
-    except Exception as e:
+    except Exception:
         await session.rollback()
         raise
 
@@ -96,8 +96,9 @@ async def health_check_full(session: DbSession) -> SuccessResponse:
     all_healthy = all(checks.values())
 
     if not all_healthy:
-        message = f"Some services are unhealthy: {[k for k, v in checks.items() if not v]}"
+        message = (
+            f"Some services are unhealthy: {[k for k, v in checks.items() if not v]}"
+        )
         return SuccessResponse(message=message)
 
     return SuccessResponse(message="All services are healthy")
-

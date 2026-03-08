@@ -82,7 +82,5 @@ class SuccessResponse(BaseModel):
     message: str
 
     model_config = ConfigDict(
-        json_schema_extra={
-            "example": {"message": "Operation completed successfully"}
-        }
+        json_schema_extra={"example": {"message": "Operation completed successfully"}}
     )

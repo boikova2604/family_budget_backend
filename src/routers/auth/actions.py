@@ -20,6 +20,7 @@ from services.email.sender import (
 )
 from services.redis.rediska import redis_manager
 from utils.logger import get_logger
+
 from .dal import UserDAL
 from .schemas import (
     ChangePassword,

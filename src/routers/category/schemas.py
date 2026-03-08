@@ -13,8 +13,12 @@ class CategoryCreate(BaseModel):
     """Schema for creating a new category."""
 
     name: str = Field(..., min_length=1, max_length=100, description="Category name")
-    description: str | None = Field(None, max_length=255, description="Category description")
-    category_type: CategoryType = Field(..., description="Category type (income or expense)")
+    description: str | None = Field(
+        None, max_length=255, description="Category description"
+    )
+    category_type: CategoryType = Field(
+        ..., description="Category type (income or expense)"
+    )
 
     model_config = default_config()
 
@@ -22,8 +26,12 @@ class CategoryCreate(BaseModel):
 class CategoryUpdate(BaseModel):
     """Schema for updating a category."""
 
-    name: str | None = Field(None, min_length=1, max_length=100, description="Category name")
-    description: str | None = Field(None, max_length=255, description="Category description")
+    name: str | None = Field(
+        None, min_length=1, max_length=100, description="Category name"
+    )
+    description: str | None = Field(
+        None, max_length=255, description="Category description"
+    )
     category_type: CategoryType | None = Field(None, description="Category type")
 
     model_config = default_config()
@@ -49,4 +57,3 @@ class CategoryListResponse(BaseModel):
     total: int
 
     model_config = default_config()
-

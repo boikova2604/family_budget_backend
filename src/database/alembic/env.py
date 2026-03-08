@@ -1,11 +1,11 @@
-from logging.config import fileConfig
 import os
 import sys
+from logging.config import fileConfig
 from pathlib import Path
 
+import sqlalchemy as sa
 from alembic import context
 from sqlalchemy import engine_from_config, pool
-import sqlalchemy as sa
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -24,6 +24,7 @@ sys.path.insert(0, str(src_dir))
 # Import base and all models for autogenerate support
 from database.base import Base
 
+
 # Import all models to register them with Base.metadata
 # This ensures Alembic can detect all model changes
 def import_all_models():
@@ -31,20 +32,21 @@ def import_all_models():
     try:
         # Import all model modules
         from routers.auth.models import User
-        from routers.category.models import Category  
-        from routers.transaction.models import Transaction
-        
+
         # Import enums to ensure they're registered
         from routers.category.enums import CategoryType
-        
-        print(f"Successfully imported models: User, Category, Transaction")
+        from routers.category.models import Category
+        from routers.transaction.models import Transaction
+
+        print("Successfully imported models: User, Category, Transaction")
         return True
     except ImportError as e:
         print(f"Warning: Could not import some models: {e}")
         return False
 
+
 # Import all models (only when running in Alembic context)
-if hasattr(context, 'config'):
+if hasattr(context, "config"):
     import_all_models()
 else:
     # Always import models for autogenerate
@@ -68,12 +70,12 @@ def get_database_url() -> str:
         if "+asyncpg" in url:
             url = url.replace("+asyncpg", "")
         return url
-    
+
     # Fall back to config file
     url = config.get_main_option("sqlalchemy.url")
     if url:
         return url
-    
+
     # Default fallback
     return "postgresql://postgres:postgres@localhost:5432/postgres"
 
@@ -91,7 +93,7 @@ def run_migrations_offline() -> None:
 
     """
     url = get_database_url()
-    
+
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -115,7 +117,7 @@ def run_migrations_online() -> None:
 
     """
     url = get_database_url()
-    
+
     # Create engine with the URL
     connectable = engine_from_config(
         {"sqlalchemy.url": url},
@@ -127,13 +129,13 @@ def run_migrations_online() -> None:
         # Create budget schema if it doesn't exist
         connection.execute(sa.text("CREATE SCHEMA IF NOT EXISTS budget"))
         connection.commit()
-        
+
         # Set search path to budget schema
         connection.execute(sa.text("SET search_path TO budget, public"))
         connection.commit()
-        
+
         context.configure(
-            connection=connection, 
+            connection=connection,
             target_metadata=target_metadata,
             compare_type=True,  # Compare column types
             compare_server_default=True,  # Compare server defaults

@@ -30,6 +30,12 @@ def upgrade() -> None:
         sa.Column("second_name", sa.String(length=48), nullable=True),
         sa.Column("phone_number", sa.String(length=32), nullable=True),
         sa.Column("is_verify", sa.Boolean(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
         sa.PrimaryKeyConstraint("id"),
     )
     # ### end Alembic commands ###

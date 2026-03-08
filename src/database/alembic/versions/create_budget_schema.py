@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "create_budget_schema"
-down_revision: str | Sequence[str] | None = "d3e0ea167771"
+down_revision: str | Sequence[str] | None = "11a0c622999b"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

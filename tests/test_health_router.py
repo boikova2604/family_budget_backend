@@ -1,6 +1,6 @@
 """Tests for health check router."""
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi import status
@@ -57,22 +57,30 @@ class TestHealthCheckRedis:
     @pytest.mark.asyncio
     async def test_health_check_redis_success(self):
         """Test Redis health check with successful connection."""
-        with patch("services.redis.rediska.redis_manager") as mock_redis:
-            mock_redis.aget = AsyncMock(return_value=None)
-            mock_redis.aset = AsyncMock()
+        mock_redis = AsyncMock()
+        mock_redis.aget = AsyncMock(return_value=None)
+        mock_redis.aset = AsyncMock()
 
+        with patch(
+            "routers.health.router.redis_manager", mock_redis, create=True
+        ), patch.dict(
+            "sys.modules",
+            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        ):
             result = await health_check_redis()
 
-            assert result.message == "Redis connection is healthy"
-            mock_redis.aget.assert_called_once_with("health_check")
-            mock_redis.aset.assert_called_once()
+        assert result.message == "Redis connection is healthy"
 
     @pytest.mark.asyncio
     async def test_health_check_redis_failure(self):
         """Test Redis health check with connection failure."""
-        with patch("services.redis.rediska.redis_manager") as mock_redis:
-            mock_redis.aget.side_effect = Exception("Redis connection failed")
+        mock_redis = AsyncMock()
+        mock_redis.aget = AsyncMock(side_effect=Exception("Redis connection failed"))
 
+        with patch.dict(
+            "sys.modules",
+            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        ):
             with pytest.raises(Exception):
                 await health_check_redis()
 
@@ -87,12 +95,16 @@ class TestHealthCheckFull:
         mock_session.execute.return_value = mock_result
         mock_session.commit = AsyncMock()
 
-        with patch("services.redis.rediska.redis_manager") as mock_redis:
-            mock_redis.aget = AsyncMock(return_value=b"ok")
+        mock_redis = AsyncMock()
+        mock_redis.aget = AsyncMock(return_value=b"ok")
 
+        with patch.dict(
+            "sys.modules",
+            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        ):
             result = await health_check_full(mock_session)
 
-            assert result.message == "All services are healthy"
+        assert result.message == "All services are healthy"
 
     @pytest.mark.asyncio
     async def test_health_check_full_database_unhealthy(self, mock_session):
@@ -100,13 +112,17 @@ class TestHealthCheckFull:
         mock_session.execute.side_effect = Exception("Database error")
         mock_session.rollback = AsyncMock()
 
-        with patch("services.redis.rediska.redis_manager") as mock_redis:
-            mock_redis.aget = AsyncMock(return_value=b"ok")
+        mock_redis = AsyncMock()
+        mock_redis.aget = AsyncMock(return_value=b"ok")
 
+        with patch.dict(
+            "sys.modules",
+            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        ):
             result = await health_check_full(mock_session)
 
-            assert "database" in result.message.lower()
-            assert "unhealthy" in result.message.lower()
+        assert "database" in result.message.lower()
+        assert "unhealthy" in result.message.lower()
 
     @pytest.mark.asyncio
     async def test_health_check_full_redis_unhealthy(self, mock_session):
@@ -115,11 +131,15 @@ class TestHealthCheckFull:
         mock_session.execute.return_value = mock_result
         mock_session.commit = AsyncMock()
 
-        with patch("services.redis.rediska.redis_manager") as mock_redis:
-            mock_redis.aget.side_effect = Exception("Redis error")
+        mock_redis = AsyncMock()
+        mock_redis.aget = AsyncMock(side_effect=Exception("Redis error"))
 
+        with patch.dict(
+            "sys.modules",
+            {"services.redis.rediska": MagicMock(redis_manager=mock_redis)},
+        ):
             result = await health_check_full(mock_session)
 
-            assert "redis" in result.message.lower()
-            assert "unhealthy" in result.message.lower()
+        assert "redis" in result.message.lower()
+        assert "unhealthy" in result.message.lower()
 

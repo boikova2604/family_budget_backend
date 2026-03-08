@@ -1,28 +1,17 @@
-"""Pytest configuration and fixtures for auth tests."""
+"""Pytest configuration and fixtures."""
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# Import all models first to ensure they're registered with SQLAlchemy
-# This must be done before importing anything that uses relationships
 from routers.category.models import Category  # noqa: F401
 from routers.transaction.models import Transaction  # noqa: F401
 from routers.auth.models import User  # noqa: F401
 
 from routers.auth.dal import UserDAL
 from routers.auth.schemas import SingIn, SingUp
-
-
-@pytest.fixture
-def event_loop():
-    """Create an instance of the default event loop for the test session."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 
 @pytest.fixture
@@ -45,7 +34,6 @@ def mock_db_session(mock_session):
     session.execute = AsyncMock(return_value=None)
     session.commit = AsyncMock()
     session.rollback = AsyncMock()
-    # Avoid get_db() calling SessionTracker.track_session
     session._users_microservice_session_id = True
     return session
 
@@ -57,7 +45,6 @@ def app(mock_db_session):
 
     _app = App().app
 
-    # AsyncSession(engine) in middleware must return a context manager that yields mock_db_session
     mock_cm = MagicMock()
     mock_cm.__aenter__ = AsyncMock(return_value=mock_db_session)
     mock_cm.__aexit__ = AsyncMock(return_value=None)
@@ -120,4 +107,5 @@ def mock_redis_manager():
     redis_mock.aset_tokens_pipelined = AsyncMock()
     redis_mock.aget = AsyncMock()
     redis_mock.adelete = AsyncMock()
+    redis_mock.aset = AsyncMock()
     return redis_mock

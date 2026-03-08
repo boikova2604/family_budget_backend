@@ -92,9 +92,11 @@ class TestAuthRouter:
 
     @pytest.mark.asyncio
     async def test_logout_endpoint(self, client):
-        """Test POST /api/auth/logout endpoint."""
-        response = client.post("/api/auth/logout")
-        assert response.status_code == status.HTTP_204_NO_CONTENT
+        """Test POST /api/auth/logout endpoint (no refresh cookie -> just clears cookies)."""
+        with patch("routers.auth.router.redis_manager") as mock_redis:
+            mock_redis.adelete = AsyncMock()
+            response = client.post("/api/auth/logout")
+            assert response.status_code == status.HTTP_204_NO_CONTENT
 
     @pytest.mark.asyncio
     async def test_me_endpoint_success(self, client):

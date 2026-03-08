@@ -34,12 +34,16 @@ class TestCategoryRouter:
     @pytest.mark.asyncio
     async def test_create_category_endpoint(self, client, mock_user_id, mock_category_response):
         """Test POST /api/category/ endpoint."""
-        with patch("routers.category.routers.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.category.routers._create_category") as mock_create:
-                mock_create.return_value = mock_category_response
-
+        with patch(
+            "routers.category.routers.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.category.routers._create_category",
+                new_callable=AsyncMock,
+                return_value=mock_category_response,
+            ) as mock_create:
                 response = client.post(
                     "/api/category/",
                     json={
@@ -61,12 +65,16 @@ class TestCategoryRouter:
 
         mock_response = CategoryListResponse(categories=[], total=0)
 
-        with patch("routers.category.routers.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.category.routers._get_categories") as mock_get:
-                mock_get.return_value = mock_response
-
+        with patch(
+            "routers.category.routers.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.category.routers._get_categories",
+                new_callable=AsyncMock,
+                return_value=mock_response,
+            ) as mock_get:
                 response = client.get(
                     "/api/category/",
                     cookies={"access_token": "test_token"},
@@ -80,12 +88,16 @@ class TestCategoryRouter:
         """Test GET /api/category/{category_id} endpoint."""
         category_id = uuid4()
 
-        with patch("routers.category.routers.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.category.routers._get_category_by_id") as mock_get:
-                mock_get.return_value = mock_category_response
-
+        with patch(
+            "routers.category.routers.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.category.routers._get_category_by_id",
+                new_callable=AsyncMock,
+                return_value=mock_category_response,
+            ) as mock_get:
                 response = client.get(
                     f"/api/category/{category_id}",
                     cookies={"access_token": "test_token"},
@@ -99,20 +111,24 @@ class TestCategoryRouter:
     async def test_update_category_endpoint(self, client, mock_user_id, mock_category_response):
         """Test PUT /api/category/{category_id} endpoint."""
         category_id = uuid4()
+        updated_category = CategoryResponse(
+            id=category_id,
+            name="Updated Food",
+            description="Updated description",
+            category_type=CategoryType.EXPENSE,
+            user_id=uuid4(),
+        )
 
-        with patch("routers.category.routers.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.category.routers._update_category") as mock_update:
-                updated_category = CategoryResponse(
-                    id=category_id,
-                    name="Updated Food",
-                    description="Updated description",
-                    category_type=CategoryType.EXPENSE,
-                    user_id=uuid4(),
-                )
-                mock_update.return_value = updated_category
-
+        with patch(
+            "routers.category.routers.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.category.routers._update_category",
+                new_callable=AsyncMock,
+                return_value=updated_category,
+            ) as mock_update:
                 response = client.put(
                     f"/api/category/{category_id}",
                     json={"name": "Updated Food"},
@@ -128,12 +144,16 @@ class TestCategoryRouter:
         """Test DELETE /api/category/{category_id} endpoint."""
         category_id = uuid4()
 
-        with patch("routers.category.routers.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.category.routers._delete_category") as mock_delete:
-                mock_delete.return_value = None
-
+        with patch(
+            "routers.category.routers.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.category.routers._delete_category",
+                new_callable=AsyncMock,
+                return_value=None,
+            ) as mock_delete:
                 response = client.delete(
                     f"/api/category/{category_id}",
                     cookies={"access_token": "test_token"},
@@ -160,4 +180,3 @@ class TestCategoryRouter:
             },
         )
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
-

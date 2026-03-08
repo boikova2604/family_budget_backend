@@ -37,12 +37,16 @@ class TestTransactionRouter:
     @pytest.mark.asyncio
     async def test_create_transaction_endpoint(self, client, mock_user_id, mock_transaction_response):
         """Test POST /api/transaction/ endpoint."""
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._create_transaction") as mock_create:
-                mock_create.return_value = mock_transaction_response
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._create_transaction",
+                new_callable=AsyncMock,
+                return_value=mock_transaction_response,
+            ) as mock_create:
                 response = client.post(
                     "/api/transaction/",
                     json={
@@ -64,12 +68,16 @@ class TestTransactionRouter:
 
         mock_response = TransactionListResponse(transactions=[], total=0, limit=100, offset=0)
 
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._get_transactions") as mock_get:
-                mock_get.return_value = mock_response
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._get_transactions",
+                new_callable=AsyncMock,
+                return_value=mock_response,
+            ) as mock_get:
                 response = client.get(
                     "/api/transaction/",
                     cookies={"access_token": "test_token"},
@@ -89,12 +97,16 @@ class TestTransactionRouter:
             period_end=None,
         )
 
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._get_transaction_summary") as mock_summary:
-                mock_summary.return_value = mock_response
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._get_transaction_summary",
+                new_callable=AsyncMock,
+                return_value=mock_response,
+            ) as mock_summary:
                 response = client.get(
                     "/api/transaction/summary",
                     cookies={"access_token": "test_token"},
@@ -109,12 +121,16 @@ class TestTransactionRouter:
         """Test GET /api/transaction/{transaction_id} endpoint."""
         transaction_id = uuid4()
 
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._get_transaction_by_id") as mock_get:
-                mock_get.return_value = mock_transaction_response
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._get_transaction_by_id",
+                new_callable=AsyncMock,
+                return_value=mock_transaction_response,
+            ) as mock_get:
                 response = client.get(
                     f"/api/transaction/{transaction_id}",
                     cookies={"access_token": "test_token"},
@@ -137,12 +153,16 @@ class TestTransactionRouter:
             user_id=uuid4(),
         )
 
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._update_transaction") as mock_update:
-                mock_update.return_value = updated_response
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._update_transaction",
+                new_callable=AsyncMock,
+                return_value=updated_response,
+            ) as mock_update:
                 response = client.put(
                     f"/api/transaction/{transaction_id}",
                     json={"amount": "150.00"},
@@ -158,12 +178,16 @@ class TestTransactionRouter:
         """Test DELETE /api/transaction/{transaction_id} endpoint."""
         transaction_id = uuid4()
 
-        with patch("routers.transaction.router.get_current_user") as mock_get_user:
-            mock_get_user.return_value = mock_user_id
-
-            with patch("routers.transaction.router._delete_transaction") as mock_delete:
-                mock_delete.return_value = None
-
+        with patch(
+            "routers.transaction.router.get_current_user",
+            new_callable=AsyncMock,
+            return_value=mock_user_id,
+        ):
+            with patch(
+                "routers.transaction.router._delete_transaction",
+                new_callable=AsyncMock,
+                return_value=None,
+            ) as mock_delete:
                 response = client.delete(
                     f"/api/transaction/{transaction_id}",
                     cookies={"access_token": "test_token"},
@@ -190,4 +214,3 @@ class TestTransactionRouter:
             },
         )
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
-

@@ -1,6 +1,6 @@
 from uuid import UUID as _UUID
 
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import Response
 
 from config import app_cfg, cookie_cfg
@@ -142,7 +142,7 @@ async def refresh(session: DbSession, request: Request, response: Response) -> d
     if not refresh_cookie:
         clear_access_cookie(response)
         clear_refresh_cookie(response)
-        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing refresh token")
 
     try:
         token_data = await verify_refresh_token(refresh_cookie)
@@ -150,7 +150,7 @@ async def refresh(session: DbSession, request: Request, response: Response) -> d
     except Exception:
         clear_access_cookie(response)
         clear_refresh_cookie(response)
-        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 
     # Issue new tokens and rotate
     access_token = create_access_token(data={"sub": user_id})
@@ -212,7 +212,7 @@ async def me(session: DbSession, request: Request) -> dict:
     # Parse to UUID for DAL
     user = await UserDAL(session).get_user_by_id(user_id=_UUID(user_id))  # type: ignore[arg-type]
     if not user:
-        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     return {
         "id": str(user.id),
         "email": user.email,

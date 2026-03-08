@@ -123,4 +123,4 @@ health:
 	@echo "Checking service health..."
 	@docker compose -f docker/docker-compose.yml ps
 	@echo "\nTesting API endpoint..."
-	@curl -f http://localhost:8001/api/health || echo "API not responding"
+	@curl -f http://localhost:8000/api/health || echo "API not responding"

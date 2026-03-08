@@ -17,8 +17,8 @@ docker compose -f docker/docker-compose.yml up -d
 curl http://localhost/api/health
 curl http://localhost/api/auth/login -X POST -H "Content-Type: application/json" -d '{"email":"...","password":"..."}'
 
-# Прямой доступ к приложению (порт 8001)
-curl http://localhost:8001/api/health
+# Прямой доступ к приложению (порт 8000)
+curl http://localhost:8000/api/health
 
 # Dashboard Traefik (если включён)
 # Добавьте в hosts: 127.0.0.1 traefik.localhost

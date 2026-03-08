@@ -116,7 +116,7 @@ make shell
 - **Реальный IP клиента** — `X-Forwarded-For` / `X-Real-IP`, бэкенд использует `utils.client_ip.get_client_ip(request)`.
 - **Рейт-лимит по реальному IP** — встроенный middleware Traefik + Redis-лимиты в приложении по IP.
 
-После `make up` API доступен через Traefik: `http://localhost/api/...` (порт 80) и напрямую: `http://localhost:8001/api/...`.
+После `make up` API доступен через Traefik: `http://localhost/api/...` (порт 80) и напрямую: `http://localhost:8000/api/...`.
 
 Подробно: [docker/TRAEFIK.md](docker/TRAEFIK.md).
 
